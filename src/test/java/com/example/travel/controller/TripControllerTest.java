@@ -111,8 +111,8 @@ public class TripControllerTest {
         trip.setCost(new BigDecimal("1500.00"));
         return trip;
     }
-} 
-   @Test
+
+    @Test
     public void testExportOptionsPage() throws Exception {
         mockMvc.perform(get("/export-options"))
                 .andExpect(status().isOk())
@@ -135,3 +135,4 @@ public class TripControllerTest {
                 .andExpect(header().string("Content-Type", "application/json"))
                 .andExpect(header().exists("Content-Disposition"));
     }
+}
