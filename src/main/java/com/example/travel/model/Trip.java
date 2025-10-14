@@ -1,6 +1,9 @@
 package com.example.travel.model;
 
 import com.example.travel.validation.ValidDateRange;
+import com.example.travel.validation.ValidDestination;
+import com.example.travel.validation.ValidTripCost;
+import com.example.travel.validation.ValidTripDates;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -16,6 +19,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "trips")
 @ValidDateRange
+@ValidTripDates
 public class Trip {
 
     @Id
@@ -23,7 +27,8 @@ public class Trip {
     private Long id;
 
     @NotBlank(message = "Destination is required")
-    @Size(max = 100, message = "Destination must not exceed 100 characters")
+    @Size(min = 2, max = 100, message = "Destination must be between 2 and 100 characters")
+    @ValidDestination
     @Column(nullable = false, length = 100)
     private String destination;
 
@@ -40,6 +45,7 @@ public class Trip {
     @NotNull(message = "Cost is required")
     @DecimalMin(value = "0.01", message = "Cost must be a positive value")
     @Digits(integer = 10, fraction = 2, message = "Cost must be a valid amount with up to 2 decimal places")
+    @ValidTripCost
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal cost;
 
