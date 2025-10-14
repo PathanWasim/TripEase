@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Trip Form Fields Fragment -->
+<div th:fragment="trip-form-fields (trip, isEdit)">
+    <!-- Destination Field -->
+    <div class="mb-3">
+        <label for="destination" class="form-label">
+            <i class="bi bi-geo-alt-fill me-1"></i>
+            Destination *
+        </label>
+        <input type="text" class="form-control" id="destination" name="destination" th:field="*{destination}"
+            th:classappend="${#fields.hasErrors('destination')} ? 'is-invalid' : ''"
+            placeholder="Enter destination (e.g., Paris, France)" required maxlength="100">
+        <div th:if="${#fields.hasErrors('destination')}" class="invalid-feedback" th:errors="*{destination}">
+            Destination error
+        </div>
+    </div>
+
+    <!-- Date Fields Row -->
+    <div class="row">
+        <!-- Start Date Field -->
+        <div class="col-md-6 mb-3">
+            <label for="startDate" class="form-label">
+                <i class="bi bi-calendar-event me-1"></i>
+                Start Date *
+            </label>
+            <input type="date" class="form-control" id="startDate" name="startDate" th:field="*{startDate}"
+                th:classappend="${#fields.hasErrors('startDate')} ? 'is-invalid' : ''" required>
+            <div th:if="${#fields.hasErrors('startDate')}" class="invalid-feedback" th:errors="*{startDate}">
+                Start date error
+            </div>
+        </div>
+
+        <!-- End Date Field -->
+        <div class="col-md-6 mb-3">
+            <label for="endDate" class="form-label">
+                <i class="bi bi-calendar-check me-1"></i>
+                End Date *
+            </label>
+            <input type="date" class="form-control" id="endDate" name="endDate" th:field="*{endDate}"
+                th:classappend="${#fields.hasErrors('endDate')} ? 'is-invalid' : ''" required>
+            <div th:if="${#fields.hasErrors('endDate')}" class="invalid-feedback" th:errors="*{endDate}">
+                End date error
+            </div>
+        </div>
+    </div>
+
+    <!-- Cost Field -->
+    <div class="mb-3">
+        <label for="cost" class="form-label">
+            <i class="bi bi-currency-dollar me-1"></i>
+            Cost *
+        </label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input type="number" class="form-control" id="cost" name="cost" th:field="*{cost}"
+                th:classappend="${#fields.hasErrors('cost')} ? 'is-invalid' : ''" placeholder="0.00" step="0.01"
+                min="0.01" required>
+            <div th:if="${#fields.hasErrors('cost')}" class="invalid-feedback" th:errors="*{cost}">
+                Cost error
+            </div>
+        </div>
+        <div class="form-text">Enter the total cost of the trip in USD</div>
+    </div>
+
+    <!-- Global Form Errors -->
+    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+        <ul class="mb-0">
+            <li th:each="error : ${#fields.globalErrors()}" th:text="${error}">Global error</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Search Form Fragment -->
+<div th:fragment="search-form (searchCriteria)">
+    <div class="search-form">
+        <form th:action="@{/search}" method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="searchDestination" class="form-label">
+                    <i class="bi bi-search me-1"></i>
+                    Destination
+                </label>
+                <input type="text" class="form-control auto-search" id="searchDestination" name="destination"
+                    th:value="${searchCriteria?.destination}" placeholder="Search by destination...">
+            </div>
+
+            <div class="col-md-3">
+                <label for="searchStartDate" class="form-label">
+                    <i class="bi bi-calendar-event me-1"></i>
+                    From Date
+                </label>
+                <input type="date" class="form-control" id="searchStartDate" name="startDate"
+                    th:value="${searchCriteria?.startDate}">
+            </div>
+
+            <div class="col-md-3">
+                <label for="searchEndDate" class="form-label">
+                    <i class="bi bi-calendar-check me-1"></i>
+                    To Date
+                </label>
+                <input type="date" class="form-control" id="searchEndDate" name="endDate"
+                    th:value="${searchCriteria?.endDate}">
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <div class="btn-group w-100" role="group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>
+                        Search
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary clear-search-btn">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Pagination Fragment -->
+<div th:fragment="pagination (page)" th:if="${page.totalPages > 1}">
+    <nav aria-label="Trip pagination">
+        <ul class="pagination justify-content-center">
+            <!-- Previous Page -->
+            <li class="page-item" th:classappend="${!page.hasPrevious()} ? 'disabled'">
+                <a class="page-link"
+                    th:href="${page.hasPrevious()} ? @{''(page=${page.number - 1}, size=${page.size})} : '#'"
+                    aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+
+            <!-- Page Numbers -->
+            <li th:each="pageNum : ${#numbers.sequence(0, page.totalPages - 1)}" class="page-item"
+                th:classappend="${pageNum == page.number} ? 'active'">
+                <a class="page-link" th:href="@{''(page=${pageNum}, size=${page.size})}" th:text="${pageNum + 1}">1</a>
+            </li>
+
+            <!-- Next Page -->
+            <li class="page-item" th:classappend="${!page.hasNext()} ? 'disabled'">
+                <a class="page-link"
+                    th:href="${page.hasNext()} ? @{''(page=${page.number + 1}, size=${page.size})} : '#'"
+                    aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Page Info -->
+    <div class="text-center text-muted small">
+        Showing <span th:text="${page.numberOfElements}">10</span> of
+        <span th:text="${page.totalElements}">100</span> trips
+        (Page <span th:text="${page.number + 1}">1</span> of
+        <span th:text="${page.totalPages}">10</span>)
+    </div>
+</div>
+
+<!-- Action Buttons Fragment -->
+<div th:fragment="action-buttons (trip)">
+    <div class="action-buttons">
+        <a th:href="@{/edit/{id}(id=${trip.id})}" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip"
+            title="Edit trip">
+            <i class="bi bi-pencil-fill"></i>
+            <span class="d-none d-md-inline ms-1">Edit</span>
+        </a>
+
+        <button type="button" class="btn btn-sm btn-outline-danger delete-btn" th:data-trip-id="${trip.id}"
+            th:data-destination="${trip.destination}" data-bs-toggle="tooltip" title="Delete trip">
+            <i class="bi bi-trash-fill"></i>
+            <span class="d-none d-md-inline ms-1">Delete</span>
+        </button>
+    </div>
+</div>
+
+</html>
