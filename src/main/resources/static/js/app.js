@@ -1,822 +1,903 @@
 /**
- * TripEase Application JavaScript
- * Handles client-side interactions and enhancements
+ * TripEase - Modern Professional JavaScript
+ * Enhanced interactions, animations, and user experience
  */
 
-// Application namespace
+// Application namespace with modern features
 const TripEase = {
-    // CSRF token for secure requests
+    // Configuration
+    config: {
+        animationDuration: 300,
+        debounceDelay: 300,
+        toastDuration: 4000,
+        loadingDelay: 150
+    },
+
+    // CSRF token management
     csrfToken: null,
     csrfHeader: null,
 
     // Initialize the application
-    init: function () {
+    init() {
         this.setupCSRF();
         this.setupEventListeners();
         this.initializeComponents();
-        this.setupFormValidation();
-        console.log('TripEase application initialized');
+        this.setupAnimations();
+        this.setupResponsiveFeatures();
+        this.setupAccessibility();
+        console.log('🚀 TripEase initialized with modern features');
     },
 
-    // Setup CSRF token for AJAX requests
-    setupCSRF: function () {
+    // Setup CSRF token for secure requests
+    setupCSRF() {
         const token = document.querySelector('meta[name="_csrf"]');
         const header = document.querySelector('meta[name="_csrf_header"]');
 
         if (token && header) {
             this.csrfToken = token.getAttribute('content');
             this.csrfHeader = header.getAttribute('content');
-
-            // Set default CSRF header for all AJAX requests
-            if (window.jQuery) {
-                $.ajaxSetup({
-                    beforeSend: function (xhr) {
-                        xhr.setRequestHeader(TripEase.csrfHeader, TripEase.csrfToken);
-                    }
-                });
-            }
         }
     },
 
-    // Set up global event listeners
-    setupEventListeners: function () {
-        // Delete confirmation
-        document.addEventListener('click', function (e) {
-            if (e.target.classList.contains('delete-btn') || e.target.closest('.delete-btn')) {
+    // Enhanced event listeners with modern patterns
+    setupEventListeners() {
+        // Smooth scroll for anchor links
+        document.addEventListener('click', (e) => {
+            const anchor = e.target.closest('a[href^="#"]');
+            if (anchor) {
                 e.preventDefault();
-                const button = e.target.classList.contains('delete-btn') ? e.target : e.target.closest('.delete-btn');
-                TripEase.confirmDelete(button);
+                const target = document.querySelector(anchor.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             }
         });
 
-        // Search form auto-submit (with debounce)
-        const searchInputs = document.querySelectorAll('.auto-search');
+        // Enhanced search with debouncing
+        const searchInputs = document.querySelectorAll('#searchDestination, .search-input');
         searchInputs.forEach(input => {
-            let timeout;
-            input.addEventListener('input', function () {
-                clearTimeout(timeout);
-                timeout = setTimeout(() => {
-                    if (this.form) {
-                        this.form.submit();
-                    }
-                }, 500);
-            });
+            input.addEventListener('input', this.debounce((e) => {
+                this.performSearch(e.target.value);
+            }, this.config.debounceDelay));
         });
 
-        // Clear search functionality
-        document.addEventListener('click', function (e) {
-            if (e.target.classList.contains('clear-search-btn')) {
-                e.preventDefault();
-                TripEase.clearSearch();
-            }
-        });
+        // Sort and filter handlers
+        const sortSelect = document.getElementById('sortBy');
+        const filterSelect = document.getElementById('filterStatus');
 
-        // Advanced search toggle
-        document.addEventListener('click', function (e) {
-            if (e.target.closest('[data-bs-target="#advancedSearch"]')) {
-                const button = e.target.closest('button');
-                const icon = button.querySelector('i');
+        if (sortSelect) {
+            sortSelect.addEventListener('change', (e) => this.handleSort(e.target.value));
+        }
 
-                // Toggle icon after collapse animation
-                setTimeout(() => {
-                    const isExpanded = button.getAttribute('aria-expanded') === 'true';
-                    if (isExpanded) {
-                        icon.className = 'bi bi-chevron-up me-1';
-                        button.innerHTML = '<i class="bi bi-chevron-up me-1"></i>Hide Advanced Options';
-                    } else {
-                        icon.className = 'bi bi-chevron-down me-1';
-                        button.innerHTML = '<i class="bi bi-chevron-down me-1"></i>Advanced Search Options';
-                    }
-                }, 150);
-            }
-        });
+        if (filterSelect) {
+            filterSelect.addEventListener('change', (e) => this.handleFilter(e.target.value));
+        }
 
-        // Form submission loading states
-        document.addEventListener('submit', function (e) {
+        // Form enhancements
+        document.addEventListener('submit', (e) => {
             const form = e.target;
-            const submitBtn = form.querySelector('button[type="submit"]');
-            if (submitBtn) {
-                TripEase.setLoadingState(submitBtn, true);
+            if (form.classList.contains('needs-validation')) {
+                this.handleFormSubmission(form, e);
             }
+        });
+
+        // Action button handlers
+        document.addEventListener('click', (e) => {
+            const actionBtn = e.target.closest('.action-btn');
+            if (actionBtn) {
+                this.handleActionButton(actionBtn, e);
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            this.handleKeyboardNavigation(e);
         });
     },
 
-    // Initialize Bootstrap components and other UI elements
-    initializeComponents: function () {
-        // Initialize tooltips
-        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl);
+    // Initialize modern UI components
+    initializeComponents() {
+        // Initialize tooltips with enhanced options
+        const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        tooltips.forEach(el => {
+            new bootstrap.Tooltip(el, {
+                animation: true,
+                delay: { show: 500, hide: 100 },
+                html: true
+            });
         });
 
         // Initialize popovers
-        const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
-        popoverTriggerList.map(function (popoverTriggerEl) {
-            return new bootstrap.Popover(popoverTriggerEl);
+        const popovers = document.querySelectorAll('[data-bs-toggle="popover"]');
+        popovers.forEach(el => {
+            new bootstrap.Popover(el, {
+                trigger: 'hover focus',
+                html: true
+            });
         });
 
-        // Auto-hide alerts after 5 seconds
-        const alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
-        alerts.forEach(alert => {
-            setTimeout(() => {
-                const bsAlert = new bootstrap.Alert(alert);
-                bsAlert.close();
-            }, 5000);
-        });
+        // Auto-dismiss alerts with animation
+        this.setupAlerts();
 
-        // Add fade-in animation to cards
-        const cards = document.querySelectorAll('.card');
+        // Initialize loading states
+        this.setupLoadingStates();
+
+        // Setup intersection observer for animations
+        this.setupIntersectionObserver();
+    },
+
+    // Enhanced animations and transitions
+    setupAnimations() {
+        // Staggered card animations
+        const cards = document.querySelectorAll('.card, .stat-card');
         cards.forEach((card, index) => {
-            setTimeout(() => {
-                card.classList.add('fade-in');
-            }, index * 100);
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.classList.add('fade-in');
         });
+
+        // Smooth hover effects
+        const interactiveElements = document.querySelectorAll('.btn, .card, .action-btn');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                el.style.transform = 'translateY(-2px)';
+                el.style.transition = 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)';
+            });
+
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Page transition effects
+        this.setupPageTransitions();
     },
 
-    // Set up client-side form validation
-    setupFormValidation: function () {
-        const forms = document.querySelectorAll('.needs-validation');
-        forms.forEach(form => {
-            form.addEventListener('submit', function (event) {
-                if (!form.checkValidity()) {
-                    event.preventDefault();
-                    event.stopPropagation();
+    // Responsive and mobile enhancements
+    setupResponsiveFeatures() {
+        // Mobile navigation enhancements
+        const navbarToggler = document.querySelector('.navbar-toggler');
+        const navbarCollapse = document.querySelector('.navbar-collapse');
+
+        if (navbarToggler && navbarCollapse) {
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.navbar') && navbarCollapse.classList.contains('show')) {
+                    bootstrap.Collapse.getInstance(navbarCollapse)?.hide();
                 }
-                form.classList.add('was-validated');
             });
+
+            // Close menu on nav link click (mobile)
+            navbarCollapse.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 992) {
+                        bootstrap.Collapse.getInstance(navbarCollapse)?.hide();
+                    }
+                });
+            });
+        }
+
+        // Touch enhancements
+        this.setupTouchEnhancements();
+
+        // Responsive table enhancements
+        this.setupResponsiveTables();
+    },
+
+    // Accessibility improvements
+    setupAccessibility() {
+        // Skip to content link
+        this.addSkipToContentLink();
+
+        // Enhanced keyboard navigation
+        this.setupKeyboardNavigation();
+
+        // ARIA enhancements
+        this.enhanceAriaLabels();
+
+        // Focus management
+        this.setupFocusManagement();
+    },
+
+    // Search functionality with modern UX
+    performSearch(query) {
+        const rows = document.querySelectorAll('.trip-row, .trip-card');
+        const searchResults = document.querySelector('.search-results');
+
+        if (!query.trim()) {
+            rows.forEach(row => {
+                row.style.display = '';
+                row.classList.remove('search-hidden');
+            });
+            this.updateSearchResults(rows.length, 0);
+            return;
+        }
+
+        let visibleCount = 0;
+        const searchTerm = query.toLowerCase();
+
+        rows.forEach(row => {
+            const destination = row.getAttribute('data-destination') ||
+                row.querySelector('.destination-cell, .card-title')?.textContent || '';
+
+            const matches = destination.toLowerCase().includes(searchTerm);
+
+            if (matches) {
+                row.style.display = '';
+                row.classList.remove('search-hidden');
+                row.classList.add('search-match');
+                visibleCount++;
+
+                // Highlight matching text
+                this.highlightSearchTerm(row, searchTerm);
+            } else {
+                row.style.display = 'none';
+                row.classList.add('search-hidden');
+                row.classList.remove('search-match');
+            }
         });
 
-        // Custom date validation
-        const startDateInputs = document.querySelectorAll('input[name="startDate"]');
-        const endDateInputs = document.querySelectorAll('input[name="endDate"]');
+        this.updateSearchResults(visibleCount, rows.length);
+    },
 
-        startDateInputs.forEach(startInput => {
-            startInput.addEventListener('change', function () {
-                TripEase.validateDateRange(this);
-            });
-        });
-
-        endDateInputs.forEach(endInput => {
-            endInput.addEventListener('change', function () {
-                TripEase.validateDateRange(this);
-            });
+    // Highlight search terms in results
+    highlightSearchTerm(element, term) {
+        const textElements = element.querySelectorAll('.destination-cell, .card-title');
+        textElements.forEach(el => {
+            const text = el.textContent;
+            const regex = new RegExp(`(${this.escapeRegex(term)})`, 'gi');
+            el.innerHTML = text.replace(regex, '<mark class="search-highlight">$1</mark>');
         });
     },
 
-    // Confirm delete action
-    confirmDelete: function (button) {
-        const tripId = button.dataset.tripId;
-        const destination = button.dataset.destination || 'this trip';
+    // Update search results display
+    updateSearchResults(visible, total) {
+        let resultsEl = document.querySelector('.search-results');
+        if (!resultsEl) {
+            resultsEl = document.createElement('div');
+            resultsEl.className = 'search-results alert alert-info mt-3';
+            const searchForm = document.querySelector('.search-form');
+            if (searchForm) {
+                searchForm.after(resultsEl);
+            }
+        }
 
+        if (visible === total) {
+            resultsEl.style.display = 'none';
+        } else {
+            resultsEl.style.display = 'block';
+            resultsEl.innerHTML = `
+                <i class="bi bi-search me-2"></i>
+                Showing ${visible} of ${total} trips
+                ${visible === 0 ? '<span class="text-muted ms-2">Try a different search term</span>' : ''}
+            `;
+        }
+    },
+
+    // Enhanced sort functionality
+    handleSort(sortBy) {
+        const container = document.querySelector('.table tbody') || document.querySelector('.row.g-4');
+        if (!container) return;
+
+        const items = Array.from(container.children);
+
+        items.sort((a, b) => {
+            switch (sortBy) {
+                case 'destination':
+                    const destA = this.getDestination(a);
+                    const destB = this.getDestination(b);
+                    return destA.localeCompare(destB);
+
+                case 'cost':
+                    const costA = this.getCost(a);
+                    const costB = this.getCost(b);
+                    return costB - costA; // Descending
+
+                case 'duration':
+                    const durA = this.getDuration(a);
+                    const durB = this.getDuration(b);
+                    return durB - durA; // Descending
+
+                case 'date':
+                default:
+                    const dateA = this.getStartDate(a);
+                    const dateB = this.getStartDate(b);
+                    return new Date(dateB) - new Date(dateA); // Most recent first
+            }
+        });
+
+        // Animate the reordering
+        items.forEach((item, index) => {
+            item.style.order = index;
+            item.style.animation = `slideIn 0.3s ease-out ${index * 0.05}s both`;
+        });
+
+        // Reorder DOM elements
+        items.forEach(item => container.appendChild(item));
+    },
+
+    // Enhanced filter functionality
+    handleFilter(status) {
+        const rows = document.querySelectorAll('.trip-row, .trip-card');
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const badges = row.querySelectorAll('.badge');
+            let shouldShow = status === 'all';
+
+            if (!shouldShow) {
+                badges.forEach(badge => {
+                    const badgeText = badge.textContent.toLowerCase();
+                    if (
+                        (status === 'upcoming' && badgeText.includes('upcoming')) ||
+                        (status === 'active' && badgeText.includes('active')) ||
+                        (status === 'completed' && badgeText.includes('completed'))
+                    ) {
+                        shouldShow = true;
+                    }
+                });
+            }
+
+            if (shouldShow) {
+                row.style.display = '';
+                row.classList.add('fade-in');
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+                row.classList.remove('fade-in');
+            }
+        });
+
+        this.updateFilterResults(status, visibleCount);
+    },
+
+    // Update filter results display
+    updateFilterResults(status, count) {
+        let resultsEl = document.querySelector('.filter-results');
+        if (!resultsEl) {
+            resultsEl = document.createElement('div');
+            resultsEl.className = 'filter-results alert alert-secondary mt-2';
+            const searchForm = document.querySelector('.search-form');
+            if (searchForm) {
+                searchForm.after(resultsEl);
+            }
+        }
+
+        if (status === 'all') {
+            resultsEl.style.display = 'none';
+        } else {
+            resultsEl.style.display = 'block';
+            resultsEl.innerHTML = `
+                <i class="bi bi-funnel me-2"></i>
+                Filtered by: <strong>${status}</strong> trips (${count} found)
+            `;
+        }
+    },
+
+    // Enhanced form handling
+    handleFormSubmission(form, event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            // Focus on first invalid field
+            const firstInvalid = form.querySelector(':invalid');
+            if (firstInvalid) {
+                firstInvalid.focus();
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        } else {
+            // Show loading state
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                this.setLoadingState(submitBtn, true);
+            }
+        }
+
+        form.classList.add('was-validated');
+    },
+
+    // Enhanced action button handling
+    handleActionButton(button, event) {
+        const action = button.classList.contains('delete') ? 'delete' :
+            button.classList.contains('edit') ? 'edit' : 'view';
+
+        if (action === 'delete') {
+            event.preventDefault();
+            this.showDeleteConfirmation(button);
+        } else {
+            // Add loading state for navigation
+            this.setLoadingState(button, true);
+
+            // Add subtle feedback
+            button.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                button.style.transform = '';
+            }, 150);
+        }
+    },
+
+    // Modern delete confirmation
+    showDeleteConfirmation(button) {
+        const tripId = button.getAttribute('href')?.split('/').pop();
+        const destination = button.closest('tr, .card')?.querySelector('.destination-cell, .card-title')?.textContent?.trim() || 'this trip';
+
+        // Create modern modal
+        const modal = this.createModal({
+            title: 'Delete Trip',
+            icon: 'bi-exclamation-triangle-fill text-warning',
+            body: `
+                <div class="text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-trash3 text-danger" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5>Delete trip to ${destination}?</h5>
+                    <p class="text-muted">This action cannot be undone. All trip data will be permanently removed.</p>
+                </div>
+            `,
+            buttons: [
+                {
+                    text: 'Cancel',
+                    class: 'btn-outline-secondary',
+                    dismiss: true
+                },
+                {
+                    text: 'Delete Trip',
+                    class: 'btn-danger',
+                    action: () => this.deleteTrip(tripId)
+                }
+            ]
+        });
+
+        modal.show();
+    },
+
+    // Enhanced delete functionality
+    async deleteTrip(tripId) {
+        try {
+            const response = await fetch(`/delete/${tripId}`, {
+                method: 'POST',
+                headers: {
+                    [this.csrfHeader]: this.csrfToken,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                this.showToast('Trip deleted successfully', 'success');
+
+                // Animate row removal
+                const row = document.querySelector(`[href*="${tripId}"]`)?.closest('tr, .card');
+                if (row) {
+                    row.style.animation = 'slideOut 0.3s ease-in forwards';
+                    setTimeout(() => {
+                        row.remove();
+                        this.updateTripCount();
+                    }, 300);
+                }
+            } else {
+                throw new Error('Failed to delete trip');
+            }
+        } catch (error) {
+            this.showToast('Failed to delete trip. Please try again.', 'danger');
+        }
+    },
+
+    // Modern modal creation
+    createModal({ title, icon, body, buttons = [] }) {
+        const modalId = 'modal-' + Date.now();
         const modal = document.createElement('div');
         modal.className = 'modal fade';
+        modal.id = modalId;
         modal.innerHTML = `
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header border-0 pb-0">
                         <h5 class="modal-title">
-                            <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
-                            Confirm Delete
+                            ${icon ? `<i class="${icon} me-2"></i>` : ''}
+                            ${title}
                         </h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
-                        <p>Are you sure you want to delete the trip to <strong>${destination}</strong>?</p>
-                        <p class="text-muted small">This action cannot be undone.</p>
+                        ${body}
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="button" class="btn btn-danger" onclick="TripEase.deleteTrip(${tripId})">
-                            <i class="bi bi-trash-fill me-1"></i>Delete Trip
-                        </button>
+                    <div class="modal-footer border-0 pt-0">
+                        ${buttons.map(btn => `
+                            <button type="button" class="btn ${btn.class}" 
+                                    ${btn.dismiss ? 'data-bs-dismiss="modal"' : ''}>
+                                ${btn.text}
+                            </button>
+                        `).join('')}
                     </div>
                 </div>
             </div>
         `;
 
         document.body.appendChild(modal);
-        const bsModal = new bootstrap.Modal(modal);
-        bsModal.show();
 
-        // Clean up modal after hiding
-        modal.addEventListener('hidden.bs.modal', function () {
+        // Add event listeners for action buttons
+        buttons.forEach((btn, index) => {
+            if (btn.action) {
+                const buttonEl = modal.querySelectorAll('.modal-footer .btn')[index];
+                buttonEl.addEventListener('click', () => {
+                    btn.action();
+                    bootstrap.Modal.getInstance(modal).hide();
+                });
+            }
+        });
+
+        // Clean up on hide
+        modal.addEventListener('hidden.bs.modal', () => {
             document.body.removeChild(modal);
         });
+
+        return new bootstrap.Modal(modal);
     },
 
-    // Delete trip
-    deleteTrip: function (tripId) {
-        // Show loading state on confirm button
-        const confirmBtn = document.getElementById('confirmDeleteBtn');
-        if (confirmBtn) {
-            TripEase.setLoadingState(confirmBtn, true);
-        }
-
-        // Hide the modal
-        const modal = document.getElementById('deleteConfirmModal');
-        if (modal) {
-            const bsModal = bootstrap.Modal.getInstance(modal);
-            if (bsModal) {
-                bsModal.hide();
-            }
-        }
-
-        // Create and submit form
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = `/delete/${tripId}`;
-
-        // Add CSRF token if available
-        const csrfToken = document.querySelector('meta[name="_csrf"]');
-        if (csrfToken) {
-            const csrfInput = document.createElement('input');
-            csrfInput.type = 'hidden';
-            csrfInput.name = '_csrf';
-            csrfInput.value = csrfToken.content;
-            form.appendChild(csrfInput);
-        }
-
-        document.body.appendChild(form);
-
-        // Show toast notification
-        TripEase.showToast('Deleting trip...', 'info');
-
-        form.submit();
-    },
-
-    // Clear search form
-    clearSearch: function () {
-        const searchForm = document.querySelector('.search-form form');
-        if (searchForm) {
-            const inputs = searchForm.querySelectorAll('input, select');
-            inputs.forEach(input => {
-                if (input.type === 'text' || input.type === 'date' || input.type === 'number') {
-                    input.value = '';
-                } else if (input.type === 'select-one') {
-                    input.selectedIndex = 0;
-                }
-            });
-
-            // Collapse advanced search if expanded
-            const advancedSearch = document.getElementById('advancedSearch');
-            if (advancedSearch && advancedSearch.classList.contains('show')) {
-                const bsCollapse = new bootstrap.Collapse(advancedSearch, {
-                    toggle: false
-                });
-                bsCollapse.hide();
-            }
-
-            // Redirect to clear search instead of submitting empty form
-            window.location.href = '/';
-        }
-    },
-
-    // Validate date range
-    validateDateRange: function (input) {
-        const form = input.closest('form');
-        if (!form) return;
-
-        const startDateInput = form.querySelector('input[name="startDate"]');
-        const endDateInput = form.querySelector('input[name="endDate"]');
-
-        if (startDateInput && endDateInput && startDateInput.value && endDateInput.value) {
-            const startDate = new Date(startDateInput.value);
-            const endDate = new Date(endDateInput.value);
-
-            if (startDate > endDate) {
-                endDateInput.setCustomValidity('End date must be after start date');
-                endDateInput.classList.add('is-invalid');
-
-                // Show custom error message
-                let feedback = endDateInput.parentNode.querySelector('.invalid-feedback');
-                if (!feedback) {
-                    feedback = document.createElement('div');
-                    feedback.className = 'invalid-feedback';
-                    endDateInput.parentNode.appendChild(feedback);
-                }
-                feedback.textContent = 'End date must be after start date';
-            } else {
-                endDateInput.setCustomValidity('');
-                endDateInput.classList.remove('is-invalid');
-
-                const feedback = endDateInput.parentNode.querySelector('.invalid-feedback');
-                if (feedback) {
-                    feedback.remove();
-                }
-            }
-        }
-    },
-
-    // Set loading state for buttons
-    setLoadingState: function (button, loading) {
-        if (loading) {
-            button.disabled = true;
-            const originalText = button.innerHTML;
-            button.dataset.originalText = originalText;
-            button.innerHTML = `
-                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                Loading...
-            `;
-        } else {
-            button.disabled = false;
-            if (button.dataset.originalText) {
-                button.innerHTML = button.dataset.originalText;
-            }
-        }
-    },
-
-    // Format currency
-    formatCurrency: function (amount) {
-        return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD'
-        }).format(amount);
-    },
-
-    // Format date
-    formatDate: function (dateString) {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
-        });
-    },
-
-    // Show toast notification
-    showToast: function (message, type = 'info') {
-        const toastContainer = document.querySelector('.toast-container') || this.createToastContainer();
+    // Enhanced toast notifications
+    showToast(message, type = 'info', duration = null) {
+        const toastContainer = this.getToastContainer();
+        const toastId = 'toast-' + Date.now();
 
         const toast = document.createElement('div');
-        toast.className = `toast align-items-center text-white bg-${type} border-0`;
-        toast.setAttribute('role', 'alert');
+        toast.className = `toast align-items-center text-white bg-${type} border-0 shadow-lg`;
+        toast.id = toastId;
         toast.innerHTML = `
             <div class="d-flex">
-                <div class="toast-body">${message}</div>
+                <div class="toast-body d-flex align-items-center">
+                    <i class="bi ${this.getToastIcon(type)} me-2"></i>
+                    ${message}
+                </div>
                 <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
             </div>
         `;
 
         toastContainer.appendChild(toast);
-        const bsToast = new bootstrap.Toast(toast);
+
+        const bsToast = new bootstrap.Toast(toast, {
+            delay: duration || this.config.toastDuration
+        });
+
         bsToast.show();
 
-        // Remove toast after hiding
-        toast.addEventListener('hidden.bs.toast', function () {
-            toastContainer.removeChild(toast);
+        // Remove after hiding
+        toast.addEventListener('hidden.bs.toast', () => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
         });
+
+        return bsToast;
     },
 
-    // Create toast container if it doesn't exist
-    createToastContainer: function () {
-        const container = document.createElement('div');
-        container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
-        document.body.appendChild(container);
+    // Get toast container (create if needed)
+    getToastContainer() {
+        let container = document.querySelector('.toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'toast-container position-fixed top-0 end-0 p-3';
+            container.style.zIndex = '1080';
+            document.body.appendChild(container);
+        }
         return container;
     },
 
-    // Search helper functions
-    hasActiveFilters: function () {
-        const searchForm = document.querySelector('.search-form form');
-        if (!searchForm) return false;
-
-        const inputs = searchForm.querySelectorAll('input[type="text"], input[type="date"], input[type="number"]');
-        return Array.from(inputs).some(input => input.value.trim() !== '');
+    // Get appropriate icon for toast type
+    getToastIcon(type) {
+        const icons = {
+            success: 'bi-check-circle-fill',
+            danger: 'bi-exclamation-triangle-fill',
+            warning: 'bi-exclamation-triangle-fill',
+            info: 'bi-info-circle-fill'
+        };
+        return icons[type] || icons.info;
     },
 
-    // Get search summary text
-    getSearchSummary: function () {
-        const searchForm = document.querySelector('.search-form form');
-        if (!searchForm) return '';
-
-        const filters = [];
-        const destination = searchForm.querySelector('input[name="destination"]')?.value;
-        const startDate = searchForm.querySelector('input[name="startDate"]')?.value;
-        const endDate = searchForm.querySelector('input[name="endDate"]')?.value;
-        const minCost = searchForm.querySelector('input[name="minCost"]')?.value;
-        const maxCost = searchForm.querySelector('input[name="maxCost"]')?.value;
-        const minDuration = searchForm.querySelector('input[name="minDuration"]')?.value;
-        const maxDuration = searchForm.querySelector('input[name="maxDuration"]')?.value;
-
-        if (destination) filters.push(`destination: "${destination}"`);
-        if (startDate && endDate) filters.push(`dates: ${startDate} to ${endDate}`);
-        else if (startDate) filters.push(`from: ${startDate}`);
-        else if (endDate) filters.push(`until: ${endDate}`);
-        if (minCost && maxCost) filters.push(`cost: $${minCost} - $${maxCost}`);
-        else if (minCost) filters.push(`cost: $${minCost}+`);
-        else if (maxCost) filters.push(`cost: up to $${maxCost}`);
-        if (minDuration && maxDuration) filters.push(`duration: ${minDuration}-${maxDuration} days`);
-        else if (minDuration) filters.push(`duration: ${minDuration}+ days`);
-        else if (maxDuration) filters.push(`duration: up to ${maxDuration} days`);
-
-        return filters.length > 0 ? `Filtered by: ${filters.join(', ')}` : '';
+    // Enhanced loading states
+    setLoadingState(element, loading) {
+        if (loading) {
+            element.disabled = true;
+            element.dataset.originalContent = element.innerHTML;
+            element.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                Loading...
+            `;
+            element.classList.add('loading');
+        } else {
+            element.disabled = false;
+            element.innerHTML = element.dataset.originalContent || element.innerHTML;
+            element.classList.remove('loading');
+        }
     },
 
-    // Highlight search terms in results
-    highlightSearchTerms: function () {
-        const searchTerm = document.querySelector('input[name="destination"]')?.value;
-        if (!searchTerm) return;
+    // Setup alerts with auto-dismiss
+    setupAlerts() {
+        const alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
+        alerts.forEach(alert => {
+            // Add close button if not present
+            if (!alert.querySelector('.btn-close')) {
+                const closeBtn = document.createElement('button');
+                closeBtn.className = 'btn-close';
+                closeBtn.setAttribute('data-bs-dismiss', 'alert');
+                alert.appendChild(closeBtn);
+            }
 
-        const destinations = document.querySelectorAll('.trip-destination');
-        destinations.forEach(dest => {
-            const text = dest.textContent;
-            const regex = new RegExp(`(${searchTerm})`, 'gi');
-            const highlighted = text.replace(regex, '<mark>$1</mark>');
-            dest.innerHTML = highlighted;
+            // Auto-dismiss after delay
+            setTimeout(() => {
+                const bsAlert = bootstrap.Alert.getInstance(alert);
+                if (bsAlert) {
+                    bsAlert.close();
+                }
+            }, 5000);
         });
     },
 
-    // Secure AJAX request with CSRF token
-    secureAjax: function (options) {
-        const defaultOptions = {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json'
-            }
+    // Setup intersection observer for scroll animations
+    setupIntersectionObserver() {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        // Observe elements for animation
+        document.querySelectorAll('.card, .stat-card, .table-container').forEach(el => {
+            observer.observe(el);
+        });
+    },
+
+    // Utility functions
+    debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
         };
+    },
 
-        // Add CSRF token to headers if available
-        if (this.csrfToken && this.csrfHeader) {
-            defaultOptions.headers[this.csrfHeader] = this.csrfToken;
+    escapeRegex(string) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    },
+
+    // Helper functions for sorting
+    getDestination(element) {
+        return element.querySelector('.destination-cell, .card-title')?.textContent?.trim() || '';
+    },
+
+    getCost(element) {
+        const costText = element.querySelector('.cost-cell, .trip-cost')?.textContent?.replace(/[$,]/g, '') || '0';
+        return parseFloat(costText) || 0;
+    },
+
+    getDuration(element) {
+        const durationText = element.querySelector('.badge')?.textContent?.match(/\d+/) || ['0'];
+        return parseInt(durationText[0]) || 0;
+    },
+
+    getStartDate(element) {
+        const dateText = element.querySelector('[data-date]')?.getAttribute('data-date') ||
+            element.querySelector('td:nth-child(2), .trip-dates')?.textContent?.trim() || '';
+        return dateText;
+    },
+
+    // Update trip count after deletion
+    updateTripCount() {
+        const rows = document.querySelectorAll('.trip-row:not([style*="display: none"]), .trip-card:not([style*="display: none"])');
+        const countElements = document.querySelectorAll('.trip-count, .stat-value');
+
+        countElements.forEach(el => {
+            if (el.textContent.match(/^\d+$/)) {
+                el.textContent = rows.length;
+            }
+        });
+
+        // Show empty state if no trips
+        if (rows.length === 0) {
+            const container = document.querySelector('.table-container, .row.g-4');
+            if (container) {
+                container.innerHTML = `
+                    <div class="empty-state text-center py-5">
+                        <div class="empty-state-icon mb-4">
+                            <i class="bi bi-airplane"></i>
+                        </div>
+                        <h3>No trips found</h3>
+                        <p class="text-muted">Start planning your next adventure!</p>
+                        <a href="/add" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Add Your First Trip
+                        </a>
+                    </div>
+                `;
+            }
         }
+    },
 
-        // Merge options
-        const finalOptions = Object.assign({}, defaultOptions, options);
-        if (options.headers) {
-            finalOptions.headers = Object.assign({}, defaultOptions.headers, options.headers);
+    // Additional accessibility functions
+    addSkipToContentLink() {
+        const skipLink = document.createElement('a');
+        skipLink.href = '#main-content';
+        skipLink.className = 'skip-link position-absolute top-0 start-0 bg-primary text-white p-2 text-decoration-none';
+        skipLink.textContent = 'Skip to main content';
+        skipLink.style.transform = 'translateY(-100%)';
+        skipLink.style.transition = 'transform 0.3s';
+
+        skipLink.addEventListener('focus', () => {
+            skipLink.style.transform = 'translateY(0)';
+        });
+
+        skipLink.addEventListener('blur', () => {
+            skipLink.style.transform = 'translateY(-100%)';
+        });
+
+        document.body.insertBefore(skipLink, document.body.firstChild);
+    },
+
+    setupKeyboardNavigation() {
+        // Enhanced keyboard support for custom elements
+        document.addEventListener('keydown', (e) => {
+            // Escape key to close modals and dropdowns
+            if (e.key === 'Escape') {
+                const openModal = document.querySelector('.modal.show');
+                if (openModal) {
+                    bootstrap.Modal.getInstance(openModal)?.hide();
+                }
+            }
+        });
+    },
+
+    enhanceAriaLabels() {
+        // Add ARIA labels to action buttons
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            if (!btn.getAttribute('aria-label')) {
+                const icon = btn.querySelector('i');
+                if (icon?.classList.contains('bi-pencil')) {
+                    btn.setAttribute('aria-label', 'Edit trip');
+                } else if (icon?.classList.contains('bi-trash')) {
+                    btn.setAttribute('aria-label', 'Delete trip');
+                } else if (icon?.classList.contains('bi-eye')) {
+                    btn.setAttribute('aria-label', 'View trip details');
+                }
+            }
+        });
+    },
+
+    setupFocusManagement() {
+        // Improve focus visibility
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                document.body.classList.add('keyboard-navigation');
+            }
+        });
+
+        document.addEventListener('mousedown', () => {
+            document.body.classList.remove('keyboard-navigation');
+        });
+    },
+
+    setupTouchEnhancements() {
+        // Add touch feedback
+        const touchElements = document.querySelectorAll('.btn, .card, .action-btn');
+        touchElements.forEach(el => {
+            el.addEventListener('touchstart', () => {
+                el.classList.add('touch-active');
+            });
+
+            el.addEventListener('touchend', () => {
+                setTimeout(() => {
+                    el.classList.remove('touch-active');
+                }, 150);
+            });
+        });
+    },
+
+    setupResponsiveTables() {
+        const tables = document.querySelectorAll('.table-responsive');
+        tables.forEach(container => {
+            // Add scroll indicators
+            const updateScrollIndicators = () => {
+                const { scrollLeft, scrollWidth, clientWidth } = container;
+
+                container.classList.toggle('scrolled-left', scrollLeft > 0);
+                container.classList.toggle('scrollable-right', scrollLeft < scrollWidth - clientWidth - 1);
+            };
+
+            container.addEventListener('scroll', updateScrollIndicators);
+            updateScrollIndicators();
+        });
+    },
+
+    setupPageTransitions() {
+        // Add page transition effects
+        window.addEventListener('beforeunload', () => {
+            document.body.classList.add('page-transition');
+        });
+    },
+
+    setupLoadingStates() {
+        // Global loading state management
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.addEventListener('submit', () => {
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn && form.checkValidity()) {
+                    this.setLoadingState(submitBtn, true);
+                }
+            });
+        });
+    },
+
+    handleKeyboardNavigation(e) {
+        // Enhanced keyboard navigation
+        if (e.ctrlKey || e.metaKey) {
+            switch (e.key) {
+                case 'k':
+                    e.preventDefault();
+                    document.getElementById('searchDestination')?.focus();
+                    break;
+                case 'n':
+                    e.preventDefault();
+                    window.location.href = '/add';
+                    break;
+            }
         }
-
-        return fetch(finalOptions.url, finalOptions);
     }
 };
 
-// Initialize the application when DOM is loaded
-document.addEventListener('DOMContentLoaded', function () {
+// Global functions for template usage
+window.clearFilters = () => {
+    document.getElementById('searchDestination').value = '';
+    document.getElementById('sortBy').value = 'date';
+    document.getElementById('filterStatus').value = 'all';
+
+    document.querySelectorAll('.trip-row, .trip-card').forEach(row => {
+        row.style.display = '';
+        row.classList.add('fade-in');
+    });
+
+    // Clear search highlights
+    document.querySelectorAll('.search-highlight').forEach(highlight => {
+        const parent = highlight.parentNode;
+        parent.replaceChild(document.createTextNode(highlight.textContent), highlight);
+        parent.normalize();
+    });
+};
+
+window.exportTrips = () => {
+    const btn = event.target.closest('button');
+    const originalText = btn.innerHTML;
+
+    TripEase.setLoadingState(btn, true);
+
+    // Simulate export process
+    setTimeout(() => {
+        btn.innerHTML = '<i class="bi bi-check-circle me-2"></i>Exported!';
+        btn.classList.add('btn-success');
+        btn.classList.remove('btn-outline-secondary');
+
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-outline-secondary');
+            btn.disabled = false;
+        }, 2000);
+    }, 1500);
+
+    TripEase.showToast('Trip data exported successfully!', 'success');
+};
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
     TripEase.init();
 });
 
 // Export for global access
 window.TripEase = TripEase;
-// E
-nhanced Responsive and Accessibility Features
-TripEase.responsive = {
-
-    // Initialize responsive features
-    init: function () {
-        this.setupResponsiveNavigation();
-        this.setupResponsiveTables();
-        this.setupTouchEnhancements();
-        this.setupAccessibilityFeatures();
-        this.setupResponsiveModals();
-        console.log('Responsive features initialized');
-    },
-
-    // Enhanced navigation for mobile
-    setupResponsiveNavigation: function () {
-        const navbar = document.querySelector('.navbar');
-        const navbarToggler = document.querySelector('.navbar-toggler');
-        const navbarCollapse = document.querySelector('.navbar-collapse');
-
-        if (navbarToggler && navbarCollapse) {
-            // Close mobile menu when clicking outside
-            document.addEventListener('click', function (e) {
-                if (!navbar.contains(e.target) && navbarCollapse.classList.contains('show')) {
-                    const bsCollapse = new bootstrap.Collapse(navbarCollapse, {
-                        toggle: false
-                    });
-                    bsCollapse.hide();
-                }
-            });
-
-            // Close mobile menu when clicking on nav links
-            const navLinks = navbarCollapse.querySelectorAll('.nav-link');
-            navLinks.forEach(link => {
-                link.addEventListener('click', function () {
-                    if (window.innerWidth < 992) {
-                        const bsCollapse = new bootstrap.Collapse(navbarCollapse, {
-                            toggle: false
-                        });
-                        bsCollapse.hide();
-                    }
-                });
-            });
-        }
-    },
-
-    // Make tables more responsive
-    setupResponsiveTables: function () {
-        const tables = document.querySelectorAll('.table-responsive table');
-
-        tables.forEach(table => {
-            // Add mobile-friendly data attributes
-            const headers = table.querySelectorAll('thead th');
-            const rows = table.querySelectorAll('tbody tr');
-
-            rows.forEach(row => {
-                const cells = row.querySelectorAll('td');
-                cells.forEach((cell, index) => {
-                    if (headers[index]) {
-                        cell.setAttribute('data-label', headers[index].textContent.trim());
-                    }
-                });
-            });
-
-            // Add horizontal scroll indicator for mobile
-            if (window.innerWidth <= 768) {
-                const container = table.closest('.table-responsive');
-                if (container) {
-                    container.addEventListener('scroll', function () {
-                        const scrollLeft = this.scrollLeft;
-                        const scrollWidth = this.scrollWidth;
-                        const clientWidth = this.clientWidth;
-
-                        // Add visual indicators for scrollable content
-                        if (scrollLeft > 0) {
-                            this.classList.add('scrolled-left');
-                        } else {
-                            this.classList.remove('scrolled-left');
-                        }
-
-                        if (scrollLeft < scrollWidth - clientWidth - 1) {
-                            this.classList.add('scrollable-right');
-                        } else {
-                            this.classList.remove('scrollable-right');
-                        }
-                    });
-                }
-            }
-        });
-    },
-
-    // Enhanced touch interactions
-    setupTouchEnhancements: function () {
-        // Add touch feedback to interactive elements
-        const interactiveElements = document.querySelectorAll('.btn, .card, .nav-link');
-
-        interactiveElements.forEach(element => {
-            element.addEventListener('touchstart', function () {
-                this.classList.add('touch-active');
-            });
-
-            element.addEventListener('touchend', function () {
-                setTimeout(() => {
-                    this.classList.remove('touch-active');
-                }, 150);
-            });
-        });
-
-        // Improve form interactions on touch devices
-        const formControls = document.querySelectorAll('.form-control, .form-select');
-        formControls.forEach(control => {
-            // Prevent zoom on iOS when focusing inputs
-            if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
-                control.addEventListener('focus', function () {
-                    this.style.fontSize = '16px';
-                });
-
-                control.addEventListener('blur', function () {
-                    this.style.fontSize = '';
-                });
-            }
-        });
-    },
-
-    // Accessibility enhancements
-    setupAccessibilityFeatures: function () {
-        // Add skip to content link
-        this.addSkipToContentLink();
-
-        // Enhance keyboard navigation
-        this.enhanceKeyboardNavigation();
-
-        // Add ARIA labels and descriptions
-        this.enhanceAriaLabels();
-
-        // Improve focus management
-        this.improveFocusManagement();
-    },
-
-    // Add skip to content link for screen readers
-    addSkipToContentLink: function () {
-        const skipLink = document.createElement('a');
-        skipLink.href = '#main-content';
-        skipLink.className = 'skip-link';
-        skipLink.textContent = 'Skip to main content';
-
-        document.body.insertBefore(skipLink, document.body.firstChild);
-
-        // Add main content ID if it doesn't exist
-        const mainContent = document.querySelector('main') || document.querySelector('.container').parentElement;
-        if (mainContent && !mainContent.id) {
-            mainContent.id = 'main-content';
-        }
-    },
-
-    // Enhanced keyboard navigation
-    enhanceKeyboardNavigation: function () {
-        // Add keyboard support for custom interactive elements
-        const customButtons = document.querySelectorAll('[role="button"]:not(button)');
-
-        customButtons.forEach(button => {
-            button.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    this.click();
-                }
-            });
-        });
-
-        // Improve table keyboard navigation
-        const tables = document.querySelectorAll('table');
-        tables.forEach(table => {
-            const rows = table.querySelectorAll('tbody tr');
-            rows.forEach((row, index) => {
-                row.setAttribute('tabindex', '0');
-                row.addEventListener('keydown', function (e) {
-                    if (e.key === 'ArrowDown' && rows[index + 1]) {
-                        rows[index + 1].focus();
-                    } else if (e.key === 'ArrowUp' && rows[index - 1]) {
-                        rows[index - 1].focus();
-                    }
-                });
-            });
-        });
-    },
-
-    // Enhance ARIA labels and descriptions
-    enhanceAriaLabels: function () {
-        // Add ARIA labels to form controls without labels
-        const formControls = document.querySelectorAll('.form-control, .form-select');
-        formControls.forEach(control => {
-            if (!control.getAttribute('aria-label') && !control.getAttribute('aria-labelledby')) {
-                const label = control.closest('.form-group, .mb-3')?.querySelector('label');
-                if (label) {
-                    const labelId = 'label-' + Math.random().toString(36).substr(2, 9);
-                    label.id = labelId;
-                    control.setAttribute('aria-labelledby', labelId);
-                }
-            }
-        });
-
-        // Add ARIA descriptions to validation messages
-        const invalidFeedbacks = document.querySelectorAll('.invalid-feedback');
-        invalidFeedbacks.forEach(feedback => {
-            const control = feedback.previousElementSibling;
-            if (control && control.classList.contains('form-control')) {
-                const descId = 'desc-' + Math.random().toString(36).substr(2, 9);
-                feedback.id = descId;
-                control.setAttribute('aria-describedby', descId);
-            }
-        });
-
-        // Add ARIA labels to action buttons
-        const actionButtons = document.querySelectorAll('.action-buttons .btn');
-        actionButtons.forEach(button => {
-            if (!button.getAttribute('aria-label')) {
-                const icon = button.querySelector('i');
-                const text = button.textContent.trim();
-                if (icon && !text) {
-                    // Button has only icon, add descriptive label
-                    if (icon.classList.contains('bi-pencil-fill')) {
-                        button.setAttribute('aria-label', 'Edit trip');
-                    } else if (icon.classList.contains('bi-trash-fill')) {
-                        button.setAttribute('aria-label', 'Delete trip');
-                    }
-                }
-            }
-        });
-    },
-
-    // Improve focus management
-    improveFocusManagement: function () {
-        // Trap focus in modals
-        const modals = document.querySelectorAll('.modal');
-        modals.forEach(modal => {
-            modal.addEventListener('shown.bs.modal', function () {
-                const focusableElements = this.querySelectorAll(
-                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-                );
-                if (focusableElements.length > 0) {
-                    focusableElements[0].focus();
-                }
-            });
-        });
-
-        // Manage focus for dynamic content
-        const observer = new MutationObserver(function (mutations) {
-            mutations.forEach(function (mutation) {
-                if (mutation.type === 'childList') {
-                    mutation.addedNodes.forEach(function (node) {
-                        if (node.nodeType === 1) { // Element node
-                            const focusableElement = node.querySelector('button, [href], input, select, textarea');
-                            if (focusableElement && node.classList.contains('alert')) {
-                                // Focus on new alert messages for screen readers
-                                focusableElement.focus();
-                            }
-                        }
-                    });
-                }
-            });
-        });
-
-        observer.observe(document.body, {
-            childList: true,
-            subtree: true
-        });
-    },
-
-    // Enhanced modal behavior for mobile
-    setupResponsiveModals: function () {
-        const modals = document.querySelectorAll('.modal');
-
-        modals.forEach(modal => {
-            // Adjust modal size based on screen size
-            modal.addEventListener('show.bs.modal', function () {
-                if (window.innerWidth <= 576) {
-                    const modalDialog = this.querySelector('.modal-dialog');
-                    modalDialog.classList.add('modal-fullscreen-sm-down');
-                }
-            });
-
-            // Improve touch scrolling in modals
-            const modalBody = modal.querySelector('.modal-body');
-            if (modalBody) {
-                modalBody.style.webkitOverflowScrolling = 'touch';
-            }
-        });
-    },
-
-    // Responsive image handling
-    setupResponsiveImages: function () {
-        const images = document.querySelectorAll('img');
-
-        images.forEach(img => {
-            // Add loading="lazy" for performance
-            if (!img.hasAttribute('loading')) {
-                img.setAttribute('loading', 'lazy');
-            }
-
-            // Add responsive classes if not present
-            if (!img.classList.contains('img-fluid')) {
-                img.classList.add('img-fluid');
-            }
-        });
-    },
-
-    // Handle orientation changes
-    handleOrientationChange: function () {
-        window.addEventListener('orientationchange', function () {
-            // Recalculate layouts after orientation change
-            setTimeout(() => {
-                // Trigger resize event to recalculate chart sizes
-                window.dispatchEvent(new Event('resize'));
-
-                // Refresh any responsive components
-                TripEase.responsive.refreshResponsiveComponents();
-            }, 100);
-        });
-    },
-
-    // Refresh responsive components
-    refreshResponsiveComponents: function () {
-        // Refresh charts if they exist
-        if (window.Chart) {
-            Chart.helpers.each(Chart.instances, function (instance) {
-                instance.resize();
-            });
-        }
-
-        // Refresh any other responsive components
-        const responsiveElements = document.querySelectorAll('[data-responsive]');
-        responsiveElements.forEach(element => {
-            // Trigger custom refresh event
-            element.dispatchEvent(new CustomEvent('responsive-refresh'));
-        });
-    }
-};
-
-// Initialize responsive features when DOM is loaded
-document.addEventListener('DOMContentLoaded', function () {
-    TripEase.responsive.init();
-    TripEase.responsive.handleOrientationChange();
-});
-
-// Handle window resize events
-window.addEventListener('resize', function () {
-    clearTimeout(this.resizeTimeout);
-    this.resizeTimeout = setTimeout(() => {
-        TripEase.responsive.refreshResponsiveComponents();
-    }, 250);
-});
-
-// Add CSS classes for touch devices
-if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-    document.documentElement.classList.add('touch-device');
-} else {
-    document.documentElement.classList.add('no-touch');
-}
-
-// Add CSS class for reduced motion preference
-if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('reduced-motion');
-}

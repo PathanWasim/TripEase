@@ -1,35 +1,36 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout (content)">
 
-<head th:replace="fragments/layout :: head">
+<head th:replace="~{fragments/layout :: head}">
     <title>TripEase</title>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
     <!-- Navigation -->
-    <nav th:replace="fragments/responsive-utils :: responsive-navbar"></nav>
+    <nav th:replace="~{fragments/responsive-utils :: responsive-navbar}"></nav>
 
     <!-- Alert Messages -->
-    <div th:replace="fragments/layout :: alerts"></div>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
 
     <!-- Main Content -->
-    <main class="container my-4 flex-grow-1">
+    <main class="flex-grow-1">
         <!-- Page Header (optional) -->
-        <div th:if="${showPageHeader}" th:replace="fragments/layout :: page-header"></div>
+        <div th:if="${showPageHeader}" th:replace="~{fragments/layout :: page-header}"></div>
 
         <!-- Page Content -->
         <th:block th:replace="${content}">
-            <div class="text-center py-5">
-                <h2 class="text-muted">Content Loading...</h2>
+            <div class="container text-center py-5">
+                <div class="loading-spinner mx-auto mb-4"></div>
+                <h2 class="text-muted">Loading your adventure...</h2>
             </div>
         </th:block>
     </main>
 
     <!-- Footer -->
-    <footer th:replace="fragments/layout :: footer"></footer>
+    <footer th:replace="~{fragments/layout :: footer}" class="footer"></footer>
 
     <!-- Scripts -->
-    <div th:replace="fragments/layout :: scripts"></div>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
 </body>
 
 </html>
