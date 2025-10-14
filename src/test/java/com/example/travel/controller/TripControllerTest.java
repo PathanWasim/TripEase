@@ -111,4 +111,27 @@ public class TripControllerTest {
         trip.setCost(new BigDecimal("1500.00"));
         return trip;
     }
-}
+} 
+   @Test
+    public void testExportOptionsPage() throws Exception {
+        mockMvc.perform(get("/export-options"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("trips/export"))
+                .andExpect(model().attributeExists("pageTitle"));
+    }
+
+    @Test
+    public void testExportCSV() throws Exception {
+        mockMvc.perform(get("/export"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "text/csv"))
+                .andExpect(header().exists("Content-Disposition"));
+    }
+
+    @Test
+    public void testExportJSON() throws Exception {
+        mockMvc.perform(get("/export/json"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/json"))
+                .andExpect(header().exists("Content-Disposition"));
+    }

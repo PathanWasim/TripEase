@@ -4,6 +4,7 @@ import com.example.travel.dto.TripSearchCriteria;
 import com.example.travel.dto.TripStatistics;
 import com.example.travel.exception.TripNotFoundException;
 import com.example.travel.model.Trip;
+import com.example.travel.service.ExportService;
 import com.example.travel.service.TripServiceInterface;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -42,10 +43,12 @@ public class TripController {
     private static final String REDIRECT_HOME = "redirect:/";
 
     private final TripServiceInterface tripService;
+    private final ExportService exportService;
 
     @Autowired
-    public TripController(TripServiceInterface tripService) {
+    public TripController(TripServiceInterface tripService, ExportService exportService) {
         this.tripService = tripService;
+        this.exportService = exportService;
     }
 
     /**
@@ -327,39 +330,87 @@ public class TripController {
     }
 
     /**
-     * Export trips to CSV
+     * Display export options page
+     */
+    @GetMapping("/export-options")
+    public String showExportOptions(Model model) {
+        logger.debug("Displaying export options page");
+        
+        model.addAttribute("pageTitle", "Export Data");
+        model.addAttribute("showPageHeader", true);
+        
+        return "trips/export";
+    }
+
+    /**
+     * Export trips to CSV (default format)
      */
     @GetMapping("/export")
     public ResponseEntity<byte[]> exportTrips(
             @ModelAttribute TripSearchCriteria searchCriteria) {
+        return exportTripsInFormat("csv", searchCriteria);
+    }
+
+    /**
+     * Export trips in specified format
+     */
+    @GetMapping("/export/{format}")
+    public ResponseEntity<byte[]> exportTripsInFormat(
+            @PathVariable String format,
+            @ModelAttribute TripSearchCriteria searchCriteria) {
         
-        logger.debug("Exporting trips to CSV with criteria: {}", searchCriteria);
+        logger.debug("Exporting trips to {} with criteria: {}", format.toUpperCase(), searchCriteria);
 
         try {
-            byte[] csvData;
+            byte[] exportData;
             String filename;
+            String contentType;
             
+            // Get trips based on criteria
+            List<Trip> trips;
             if (searchCriteria.hasAnyCriteria()) {
-                csvData = tripService.exportTripsToCSV(searchCriteria);
-                filename = "filtered_trips_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".csv";
+                trips = tripService.searchTrips(searchCriteria);
             } else {
-                csvData = tripService.exportTripsToCSV();
-                filename = "all_trips_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".csv";
+                trips = tripService.getAllTrips();
             }
             
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.parseMediaType("text/csv"));
-            headers.setContentDispositionFormData("attachment", filename);
-            headers.setContentLength(csvData.length);
+            // Generate export based on format
+            switch (format.toLowerCase()) {
+                case "csv":
+                    exportData = exportService.exportToCSV(trips);
+                    break;
+                case "tsv":
+                    exportData = exportService.exportToTSV(trips);
+                    break;
+                case "json":
+                    exportData = exportService.exportToJSON(trips);
+                    break;
+                case "summary":
+                    exportData = exportService.exportSummaryToCSV(trips);
+                    format = "csv"; // Summary is in CSV format
+                    break;
+                default:
+                    logger.warn("Unsupported export format: {}", format);
+                    return ResponseEntity.badRequest().build();
+            }
             
-            logger.info("CSV export completed - {} bytes", csvData.length);
+            filename = exportService.getExportFilename(format, searchCriteria);
+            contentType = exportService.getContentType(format);
+            
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.parseMediaType(contentType));
+            headers.setContentDispositionFormData("attachment", filename);
+            headers.setContentLength(exportData.length);
+            
+            logger.info("{} export completed - {} bytes for {} trips", 
+                       format.toUpperCase(), exportData.length, trips.size());
             
             return ResponseEntity.ok()
                     .headers(headers)
-                    .body(csvData);
+                    .body(exportData);
                     
         } catch (Exception e) {
-            logger.error("Error exporting trips to CSV", e);
+            logger.error("Error exporting trips to {}", format.toUpperCase(), e);
             return ResponseEntity.internalServerError().build();
         }
     }
