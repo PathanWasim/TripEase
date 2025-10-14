@@ -34,10 +34,12 @@ public class TripService implements TripServiceInterface {
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private final TripRepository tripRepository;
+    private final InputSanitizationService sanitizationService;
 
     @Autowired
-    public TripService(TripRepository tripRepository) {
+    public TripService(TripRepository tripRepository, InputSanitizationService sanitizationService) {
         this.tripRepository = tripRepository;
+        this.sanitizationService = sanitizationService;
     }
 
     // CRUD Operations
@@ -83,6 +85,9 @@ public class TripService implements TripServiceInterface {
      */
     public Trip saveTrip(Trip trip) {
         logger.debug("Saving trip: {}", trip);
+        
+        // Sanitize input
+        sanitizationService.sanitizeTripInput(trip);
         
         // Validate business rules
         validateTrip(trip);

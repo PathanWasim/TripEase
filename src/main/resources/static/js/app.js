@@ -5,13 +5,37 @@
 
 // Application namespace
 const TripEase = {
+    // CSRF token for secure requests
+    csrfToken: null,
+    csrfHeader: null,
 
     // Initialize the application
     init: function () {
+        this.setupCSRF();
         this.setupEventListeners();
         this.initializeComponents();
         this.setupFormValidation();
         console.log('TripEase application initialized');
+    },
+
+    // Setup CSRF token for AJAX requests
+    setupCSRF: function () {
+        const token = document.querySelector('meta[name="_csrf"]');
+        const header = document.querySelector('meta[name="_csrf_header"]');
+
+        if (token && header) {
+            this.csrfToken = token.getAttribute('content');
+            this.csrfHeader = header.getAttribute('content');
+
+            // Set default CSRF header for all AJAX requests
+            if (window.jQuery) {
+                $.ajaxSetup({
+                    beforeSend: function (xhr) {
+                        xhr.setRequestHeader(TripEase.csrfHeader, TripEase.csrfToken);
+                    }
+                });
+            }
+        }
     },
 
     // Set up global event listeners
@@ -204,11 +228,10 @@ const TripEase = {
 
         // Add CSRF token if available
         const csrfToken = document.querySelector('meta[name="_csrf"]');
-        const csrfHeader = document.querySelector('meta[name="_csrf_header"]');
-        if (csrfToken && csrfHeader) {
+        if (csrfToken) {
             const csrfInput = document.createElement('input');
             csrfInput.type = 'hidden';
-            csrfInput.name = '_token';
+            csrfInput.name = '_csrf';
             csrfInput.value = csrfToken.content;
             form.appendChild(csrfInput);
         }
@@ -401,6 +424,29 @@ const TripEase = {
             const highlighted = text.replace(regex, '<mark>$1</mark>');
             dest.innerHTML = highlighted;
         });
+    },
+
+    // Secure AJAX request with CSRF token
+    secureAjax: function (options) {
+        const defaultOptions = {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        };
+
+        // Add CSRF token to headers if available
+        if (this.csrfToken && this.csrfHeader) {
+            defaultOptions.headers[this.csrfHeader] = this.csrfToken;
+        }
+
+        // Merge options
+        const finalOptions = Object.assign({}, defaultOptions, options);
+        if (options.headers) {
+            finalOptions.headers = Object.assign({}, defaultOptions.headers, options.headers);
+        }
+
+        return fetch(finalOptions.url, finalOptions);
     }
 };
 
