@@ -1,5 +1,7 @@
 package com.example.travel.controller;
 
+import com.example.travel.dto.DestinationInsight;
+import com.example.travel.dto.MonthlyTrend;
 import com.example.travel.dto.TripSearchCriteria;
 import com.example.travel.dto.TripStatistics;
 import com.example.travel.dto.TravelStatistics;
@@ -25,9 +27,12 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -458,11 +463,12 @@ public class TripController {
      * Display the enhanced dashboard with comprehensive analytics
      */
     @GetMapping("/dashboard")
+    @Transactional(readOnly = true)
     public String dashboard(Model model) {
         logger.debug("Displaying enhanced dashboard with analytics");
         
         try {
-            // Get comprehensive travel statistics
+            // Get comprehensive travel statistics with fresh data
             TravelStatistics stats = statisticsService.calculateStatistics();
             
             // Add statistics to model
@@ -470,21 +476,26 @@ public class TripController {
             model.addAttribute("hasTrips", stats.hasTrips());
             model.addAttribute("hasEnoughData", stats.hasEnoughDataForAnalytics());
             
-            // Get monthly spending trends for charts
-            model.addAttribute("monthlyTrends", statisticsService.getMonthlySpendingTrends());
+            // Get monthly spending trends for charts (fresh data)
+            List<MonthlyTrend> monthlyTrends = statisticsService.getMonthlySpendingTrends();
+            model.addAttribute("monthlyTrends", monthlyTrends);
             
-            // Get destination insights
-            model.addAttribute("destinationInsights", statisticsService.getTopDestinations());
+            // Get destination insights (fresh data)
+            List<DestinationInsight> destinationInsights = statisticsService.getTopDestinations();
+            model.addAttribute("destinationInsights", destinationInsights);
             
-            // Get cost distribution
-            model.addAttribute("costDistribution", statisticsService.getCostDistribution());
+            // Get cost distribution (fresh data)
+            Map<String, Long> costDistribution = statisticsService.getCostDistribution();
+            model.addAttribute("costDistribution", costDistribution);
             
             // Add page metadata
             model.addAttribute("pageTitle", "Travel Dashboard");
             model.addAttribute("showPageHeader", true);
             
-            logger.info("Dashboard loaded with {} trips and {} destinations", 
-                       stats.getTotalTrips(), stats.getUniqueDestinations());
+            logger.info("Dashboard loaded with {} trips, {} destinations, {} monthly trends, {} destination insights", 
+                       stats.getTotalTrips(), stats.getUniqueDestinations(), 
+                       monthlyTrends != null ? monthlyTrends.size() : 0,
+                       destinationInsights != null ? destinationInsights.size() : 0);
             
             return "dashboard";
             

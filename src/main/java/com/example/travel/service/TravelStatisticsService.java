@@ -38,9 +38,10 @@ public class TravelStatisticsService {
     }
     
     /**
-     * Calculate comprehensive travel statistics
+     * Calculate comprehensive travel statistics with fresh data
      * @return TravelStatistics object with all calculated metrics
      */
+    @Transactional(readOnly = true)
     public TravelStatistics calculateStatistics() {
         logger.debug("Calculating comprehensive travel statistics");
         
@@ -119,9 +120,10 @@ public class TravelStatisticsService {
     }
     
     /**
-     * Get monthly spending trends as a list of MonthlyTrend objects
+     * Get monthly spending trends as a list of MonthlyTrend objects with fresh data
      * @return List of monthly trends
      */
+    @Transactional(readOnly = true)
     public List<MonthlyTrend> getMonthlySpendingTrends() {
         logger.debug("Calculating monthly spending trends");
         
@@ -143,9 +145,10 @@ public class TravelStatisticsService {
     }
     
     /**
-     * Get top destinations with detailed insights
+     * Get top destinations with detailed insights and fresh data
      * @return List of destination insights
      */
+    @Transactional(readOnly = true)
     public List<DestinationInsight> getTopDestinations() {
         logger.debug("Calculating destination insights");
         
@@ -254,9 +257,10 @@ public class TravelStatisticsService {
     }
     
     /**
-     * Get cost distribution statistics
+     * Get cost distribution statistics with fresh data
      * @return Map with budget, moderate, and premium trip counts
      */
+    @Transactional(readOnly = true)
     public Map<String, Long> getCostDistribution() {
         Object[] distribution = tripRepository.getCostDistribution();
         Map<String, Long> result = new HashMap<>();
