@@ -233,25 +233,5 @@ public class GlobalExceptionHandler {
         return ERROR_VIEW;
     }
 
-    /**
-     * Handle exceptions that should redirect with flash attributes
-     */
-    @ExceptionHandler({TripNotFoundException.class})
-    public String handleRedirectExceptions(Exception ex, RedirectAttributes redirectAttributes, HttpServletRequest request) {
-        // Only redirect for specific requests (like form submissions)
-        if ("POST".equalsIgnoreCase(request.getMethod()) || request.getRequestURI().contains("/edit/") || request.getRequestURI().contains("/delete/")) {
-            logger.warn("Redirecting due to exception: {} - Request: {}", ex.getMessage(), request.getRequestURI());
-            
-            if (ex instanceof TripNotFoundException) {
-                redirectAttributes.addFlashAttribute("errorMessage", "Trip not found.");
-            } else {
-                redirectAttributes.addFlashAttribute("errorMessage", "An error occurred: " + ex.getMessage());
-            }
-            
-            return REDIRECT_HOME;
-        }
-        
-        // For other requests, let the specific handler deal with it
-        throw new RuntimeException(ex);
-    }
+
 }

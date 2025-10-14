@@ -21,22 +21,19 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center" th:href="@{/}"
-                        th:classappend="${#request.requestURI == '/' ? 'active' : ''}">
+                    <a class="nav-link d-flex align-items-center" th:href="@{/}">
                         <i class="bi bi-house-fill me-2"></i>
                         <span>Home</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center" th:href="@{/add}"
-                        th:classappend="${#request.requestURI == '/add' ? 'active' : ''}">
+                    <a class="nav-link d-flex align-items-center" th:href="@{/add}">
                         <i class="bi bi-plus-circle-fill me-2"></i>
                         <span>Add Trip</span>
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link d-flex align-items-center" th:href="@{/dashboard}"
-                        th:classappend="${#request.requestURI == '/dashboard' ? 'active' : ''}">
+                    <a class="nav-link d-flex align-items-center" th:href="@{/dashboard}">
                         <i class="bi bi-graph-up me-2"></i>
                         <span>Dashboard</span>
                     </a>

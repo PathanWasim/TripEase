@@ -132,9 +132,7 @@
                         <summary>Technical Details</summary>
                         <div class="mt-2">
                             <div th:if="${timestamp != null}">
-                                <strong>Timestamp:</strong> <span
-                                    th:text="${#temporals.format(timestamp, 'yyyy-MM-dd HH:mm:ss')}">2024-01-01
-                                    12:00:00</span>
+                                <strong>Timestamp:</strong> <span th:text="${timestamp}">2024-01-01 12:00:00</span>
                             </div>
                             <div th:if="${path != null}">
                                 <strong>Path:</strong> <span th:text="${path}">/path</span>
