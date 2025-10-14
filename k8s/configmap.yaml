@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: travel-management-config
+  namespace: travel-management
+data:
+  application.properties: |
+    # Kubernetes Configuration
+    spring.profiles.active=prod
+    server.port=8080
+    management.server.port=8081
+    
+    # Database Configuration (will be overridden by secrets)
+    spring.datasource.driver-class-name=org.postgresql.Driver
+    spring.jpa.hibernate.ddl-auto=validate
+    spring.jpa.show-sql=false
+    
+    # Actuator Configuration
+    management.endpoints.web.exposure.include=health,info,metrics,prometheus
+    management.endpoint.health.show-details=when-authorized
+    
+    # Logging Configuration
+    logging.level.root=INFO
+    logging.level.com.example.travel=INFO
+    
+    # Metrics Configuration
+    management.metrics.export.prometheus.enabled=true
+    management.metrics.tags.environment=kubernetes
