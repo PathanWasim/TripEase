@@ -1,0 +1,87 @@
+# Docker Compose for Travel Management System
+# Provides MySQL and PostgreSQL databases for development and testing
+
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: tripease-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: tripease_dev
+      MYSQL_USER: tripease_user
+      MYSQL_PASSWORD: tripease_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - tripease-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: tripease-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tripease_dev
+      POSTGRES_USER: tripease_user
+      POSTGRES_PASSWORD: tripease_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d
+    networks:
+      - tripease-network
+
+  # pgAdmin for PostgreSQL management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: tripease-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@tripease.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - tripease-network
+    depends_on:
+      - postgres
+
+  # phpMyAdmin for MySQL management
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: tripease-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: tripease_user
+      PMA_PASSWORD: tripease_password
+    ports:
+      - "8081:80"
+    networks:
+      - tripease-network
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data:
+    driver: local
+  postgres_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+networks:
+  tripease-network:
+    driver: bridge
