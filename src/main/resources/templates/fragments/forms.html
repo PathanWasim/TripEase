@@ -114,6 +114,60 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Advanced Search Toggle -->
+            <div class="col-12">
+                <button type="button" class="btn btn-link p-0 text-decoration-none" data-bs-toggle="collapse"
+                    data-bs-target="#advancedSearch" aria-expanded="false" aria-controls="advancedSearch">
+                    <i class="bi bi-chevron-down me-1"></i>
+                    Advanced Search Options
+                </button>
+            </div>
+
+            <!-- Advanced Search Fields (Collapsible) -->
+            <div class="collapse" id="advancedSearch">
+                <div class="row g-3 mt-2 pt-3 border-top">
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            <i class="bi bi-currency-dollar me-1"></i>
+                            Cost Range
+                        </label>
+                        <div class="row g-2">
+                            <div class="col">
+                                <input type="number" class="form-control" name="minCost" th:value="${minCost}"
+                                    placeholder="Min cost" step="0.01" min="0">
+                            </div>
+                            <div class="col-auto d-flex align-items-center">
+                                <span class="text-muted">to</span>
+                            </div>
+                            <div class="col">
+                                <input type="number" class="form-control" name="maxCost" th:value="${maxCost}"
+                                    placeholder="Max cost" step="0.01" min="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            Duration (Days)
+                        </label>
+                        <div class="row g-2">
+                            <div class="col">
+                                <input type="number" class="form-control" name="minDuration" th:value="${minDuration}"
+                                    placeholder="Min days" min="1">
+                            </div>
+                            <div class="col-auto d-flex align-items-center">
+                                <span class="text-muted">to</span>
+                            </div>
+                            <div class="col">
+                                <input type="number" class="form-control" name="maxDuration" th:value="${maxDuration}"
+                                    placeholder="Max days" min="1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </form>
     </div>
 </div>

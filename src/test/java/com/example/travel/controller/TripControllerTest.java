@@ -84,6 +84,24 @@ public class TripControllerTest {
                 .andExpect(redirectedUrl("/"));
     }
 
+    @Test
+    public void testSearchTrips() throws Exception {
+        mockMvc.perform(get("/search")
+                .param("destination", "Paris")
+                .param("startDate", "2024-06-01")
+                .param("endDate", "2024-06-07"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("trips/list"))
+                .andExpect(model().attributeExists("searchCriteria"));
+    }
+
+    @Test
+    public void testClearSearch() throws Exception {
+        mockMvc.perform(get("/search/clear"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
     private Trip createSampleTrip() {
         Trip trip = new Trip();
         trip.setId(1L);
