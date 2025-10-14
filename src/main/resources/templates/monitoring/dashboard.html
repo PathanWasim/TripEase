@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <main class="container my-4">
+        <div th:replace="~{fragments/layout :: page-header}"></div>
+
+        <!-- System Health Overview -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-heart-pulse-fill me-2"></i>
+                            System Health
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="text-center">
+                                    <div th:class="${health.status.code == 'UP' ? 'text-success' : 'text-danger'}">
+                                        <i th:class="${health.status.code == 'UP' ? 'bi bi-check-circle-fill' : 'bi bi-x-circle-fill'}"
+                                            style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="mt-2">Overall Status</h6>
+                                    <span th:text="${health.status.code}"
+                                        th:class="${health.status.code == 'UP' ? 'badge bg-success' : 'badge bg-danger'}">UP</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center">
+                                    <div
+                                        th:class="${health.components.db?.status?.code == 'UP' ? 'text-success' : 'text-danger'}">
+                                        <i class="bi bi-database-fill" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="mt-2">Database</h6>
+                                    <span th:text="${health.components.db?.status?.code ?: 'UNKNOWN'}"
+                                        th:class="${health.components.db?.status?.code == 'UP' ? 'badge bg-success' : 'badge bg-danger'}">UP</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center">
+                                    <div
+                                        th:class="${health.components.diskSpace?.status?.code == 'UP' ? 'text-success' : 'text-danger'}">
+                                        <i class="bi bi-hdd-fill" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="mt-2">Disk Space</h6>
+                                    <span th:text="${health.components.diskSpace?.status?.code ?: 'UNKNOWN'}"
+                                        th:class="${health.components.diskSpace?.status?.code == 'UP' ? 'badge bg-success' : 'badge bg-danger'}">UP</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="text-center">
+                                    <div class="text-info">
+                                        <i class="bi bi-cpu-fill" style="font-size: 2rem;"></i>
+                                    </div>
+                                    <h6 class="mt-2">Application</h6>
+                                    <span class="badge bg-info">RUNNING</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Business Metrics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 th:text="${metrics.tripsCreated}">0</h4>
+                                <p class="card-text">Trips Created</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-plus-circle-fill" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 th:text="${metrics.tripsUpdated}">0</h4>
+                                <p class="card-text">Trips Updated</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-pencil-fill" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 th:text="${metrics.tripsDeleted}">0</h4>
+                                <p class="card-text">Trips Deleted</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-trash-fill" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h4 th:text="${metrics.searchesPerformed}">0</h4>
+                                <p class="card-text">Searches</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="bi bi-search" style="font-size: 2rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="bi bi-speedometer2 me-2"></i>
+                            Performance Metrics
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <h5 th:text="${#numbers.formatDecimal(metrics.avgDatabaseTime, 1, 2)} + ' ms'">0.00
+                                        ms</h5>
+                                    <small class="text-muted">Avg Database Time</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <h5 th:text="${#numbers.formatDecimal(metrics.avgSearchTime, 1, 2)} + ' ms'">0.00 ms
+                                    </h5>
+                                    <small class="text-muted">Avg Search Time</small>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <h5 th:text="${#numbers.formatDecimal(metrics.avgExportTime, 1, 2)} + ' ms'">0.00 ms
+                                    </h5>
+                                    <small class="text-muted">Avg Export Time</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <h5 th:text="${#numbers.formatDecimal(metrics.avgResponseTime, 1, 2)} + ' ms'">0.00
+                                        ms</h5>
+                                    <small class="text-muted">Avg Response Time</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="bi bi-shield-exclamation me-2"></i>
+                            Security & Quality
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <h5 th:text="${metrics.validationErrors}"
+                                        th:class="${metrics.validationErrors > 0 ? 'text-warning' : 'text-success'}">0
+                                    </h5>
+                                    <small class="text-muted">Validation Errors</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <h5 th:text="${metrics.securityViolations}"
+                                        th:class="${metrics.securityViolations > 0 ? 'text-danger' : 'text-success'}">0
+                                    </h5>
+                                    <small class="text-muted">Security Violations</small>
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="text-center">
+                                    <h5 th:text="${metrics.csvExports}">0</h5>
+                                    <small class="text-muted">CSV Exports</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Information -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            Application Information
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Application Name:</strong></td>
+                                        <td th:text="${info.app?.name}">Travel Management System</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Version:</strong></td>
+                                        <td th:text="${info.app?.version}">1.0.0</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Java Version:</strong></td>
+                                        <td th:text="${info.app?.java?.version}">17</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Environment:</strong></td>
+                                        <td th:text="${info.app?.environment ?: 'development'}">development</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Features:</h6>
+                                <ul class="list-unstyled">
+                                    <li th:each="feature : ${info.features}" th:if="${info.features}">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <span th:text="${feature.value}">Feature</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="bi bi-tools me-2"></i>
+                            Quick Actions
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="btn-group" role="group">
+                            <a href="/actuator/health" class="btn btn-outline-primary" target="_blank">
+                                <i class="bi bi-heart-pulse me-1"></i>Health Check
+                            </a>
+                            <a href="/actuator/metrics" class="btn btn-outline-info" target="_blank">
+                                <i class="bi bi-graph-up me-1"></i>Metrics
+                            </a>
+                            <a href="/actuator/prometheus" class="btn btn-outline-success" target="_blank">
+                                <i class="bi bi-bar-chart me-1"></i>Prometheus
+                            </a>
+                            <a href="/actuator/loggers" class="btn btn-outline-warning" target="_blank">
+                                <i class="bi bi-journal-text me-1"></i>Loggers
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <div th:replace="~{fragments/layout :: scripts}"></div>
+
+    <script>
+        // Auto-refresh the page every 30 seconds
+        setTimeout(function () {
+            location.reload();
+        }, 30000);
+    </script>
+</body>
+
+</html>

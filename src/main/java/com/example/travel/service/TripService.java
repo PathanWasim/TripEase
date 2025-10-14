@@ -5,6 +5,7 @@ import com.example.travel.dto.TripStatistics;
 import com.example.travel.exception.TripNotFoundException;
 import com.example.travel.model.Trip;
 import com.example.travel.repository.TripRepository;
+import io.micrometer.core.instrument.Timer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,11 +36,13 @@ public class TripService implements TripServiceInterface {
 
     private final TripRepository tripRepository;
     private final InputSanitizationService sanitizationService;
+    private final MetricsService metricsService;
 
     @Autowired
-    public TripService(TripRepository tripRepository, InputSanitizationService sanitizationService) {
+    public TripService(TripRepository tripRepository, InputSanitizationService sanitizationService, MetricsService metricsService) {
         this.tripRepository = tripRepository;
         this.sanitizationService = sanitizationService;
+        this.metricsService = metricsService;
     }
 
     // CRUD Operations
@@ -85,16 +88,33 @@ public class TripService implements TripServiceInterface {
      */
     public Trip saveTrip(Trip trip) {
         logger.debug("Saving trip: {}", trip);
+        Timer.Sample sample = metricsService.startDatabaseTimer();
         
-        // Sanitize input
-        sanitizationService.sanitizeTripInput(trip);
-        
-        // Validate business rules
-        validateTrip(trip);
-        
-        Trip savedTrip = tripRepository.save(trip);
-        logger.info("Trip saved successfully with ID: {}", savedTrip.getId());
-        return savedTrip;
+        try {
+            // Sanitize input
+            sanitizationService.sanitizeTripInput(trip);
+            
+            // Validate business rules
+            validateTrip(trip);
+            
+            boolean isNewTrip = trip.getId() == null;
+            Trip savedTrip = tripRepository.save(trip);
+            
+            // Track metrics
+            if (isNewTrip) {
+                metricsService.incrementTripCreated();
+                metricsService.recordDestinationPopularity(savedTrip.getDestination());
+                metricsService.recordTripDuration(savedTrip.getTripDurationDays());
+                metricsService.recordTripCost(savedTrip.getCost().doubleValue());
+            } else {
+                metricsService.incrementTripUpdated();
+            }
+            
+            logger.info("Trip saved successfully with ID: {}", savedTrip.getId());
+            return savedTrip;
+        } finally {
+            metricsService.recordDatabaseOperation(sample);
+        }
     }
 
     /**
@@ -130,13 +150,19 @@ public class TripService implements TripServiceInterface {
      */
     public void deleteTrip(Long id) {
         logger.debug("Deleting trip with ID: {}", id);
+        Timer.Sample sample = metricsService.startDatabaseTimer();
         
-        if (!tripRepository.existsById(id)) {
-            throw new TripNotFoundException("Trip not found with ID: " + id);
+        try {
+            if (!tripRepository.existsById(id)) {
+                throw new TripNotFoundException("Trip not found with ID: " + id);
+            }
+            
+            tripRepository.deleteById(id);
+            metricsService.incrementTripDeleted();
+            logger.info("Trip deleted successfully with ID: {}", id);
+        } finally {
+            metricsService.recordDatabaseOperation(sample);
         }
-        
-        tripRepository.deleteById(id);
-        logger.info("Trip deleted successfully with ID: {}", id);
     }
 
     // Search and Filter Operations
@@ -149,21 +175,28 @@ public class TripService implements TripServiceInterface {
     @Transactional(readOnly = true)
     public List<Trip> searchTrips(TripSearchCriteria criteria) {
         logger.debug("Searching trips with criteria: {}", criteria);
+        Timer.Sample sample = metricsService.startSearchTimer();
         
-        if (!criteria.hasAnyCriteria()) {
+        try {
+            metricsService.incrementSearchPerformed();
+            
+            if (!criteria.hasAnyCriteria()) {
+                return getAllTrips();
+            }
+            
+            if (criteria.hasDestination() && criteria.hasDateRange()) {
+                return tripRepository.findByDestinationContainingIgnoreCaseAndStartDateBetween(
+                        criteria.getDestination(), criteria.getStartDate(), criteria.getEndDate());
+            } else if (criteria.hasDestination()) {
+                return tripRepository.findByDestinationContainingIgnoreCase(criteria.getDestination());
+            } else if (criteria.hasDateRange()) {
+                return tripRepository.findByStartDateBetween(criteria.getStartDate(), criteria.getEndDate());
+            }
+            
             return getAllTrips();
+        } finally {
+            metricsService.recordSearchOperation(sample);
         }
-        
-        if (criteria.hasDestination() && criteria.hasDateRange()) {
-            return tripRepository.findByDestinationContainingIgnoreCaseAndStartDateBetween(
-                    criteria.getDestination(), criteria.getStartDate(), criteria.getEndDate());
-        } else if (criteria.hasDestination()) {
-            return tripRepository.findByDestinationContainingIgnoreCase(criteria.getDestination());
-        } else if (criteria.hasDateRange()) {
-            return tripRepository.findByStartDateBetween(criteria.getStartDate(), criteria.getEndDate());
-        }
-        
-        return getAllTrips();
     }
 
     /**
@@ -309,9 +342,15 @@ public class TripService implements TripServiceInterface {
     @Transactional(readOnly = true)
     public byte[] exportTripsToCSV() {
         logger.debug("Exporting trips to CSV");
+        Timer.Sample sample = metricsService.startCsvExportTimer();
         
-        List<Trip> trips = getAllTrips();
-        return generateCSV(trips);
+        try {
+            List<Trip> trips = getAllTrips();
+            metricsService.incrementCsvExport();
+            return generateCSV(trips);
+        } finally {
+            metricsService.recordCsvExportOperation(sample);
+        }
     }
 
     /**
