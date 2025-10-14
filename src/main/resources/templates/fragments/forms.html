@@ -167,7 +167,8 @@
         </a>
 
         <button type="button" class="btn btn-sm btn-outline-danger delete-btn" th:data-trip-id="${trip.id}"
-            th:data-destination="${trip.destination}" data-bs-toggle="tooltip" title="Delete trip">
+            th:data-destination="${trip.destination}" th:data-cost="${'$' + #numbers.formatDecimal(trip.cost, 1, 2)}"
+            th:data-duration="${trip.tripDurationDays + ' day(s)'}" data-bs-toggle="tooltip" title="Delete trip">
             <i class="bi bi-trash-fill"></i>
             <span class="d-none d-md-inline ms-1">Delete</span>
         </button>

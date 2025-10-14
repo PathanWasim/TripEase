@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Delete Confirmation Modal Fragment -->
+<div th:fragment="delete-modal" class="modal fade" id="deleteConfirmModal" tabindex="-1"
+    aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-danger" id="deleteConfirmModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <i class="bi bi-trash3-fill text-danger" style="font-size: 3rem;"></i>
+                </div>
+                <p class="text-center mb-3">
+                    Are you sure you want to delete the trip to
+                    <strong id="deleteDestination" class="text-primary">destination</strong>?
+                </p>
+                <div class="alert alert-warning d-flex align-items-center" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <div>
+                        <strong>Warning:</strong> This action cannot be undone. All trip data will be permanently
+                        removed.
+                    </div>
+                </div>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <small class="text-muted">Trip Cost</small>
+                        <div id="deleteCost" class="fw-bold text-success">$0.00</div>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Duration</small>
+                        <div id="deleteDuration" class="fw-bold text-info">0 days</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 justify-content-center">
+                <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-1"></i>
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="bi bi-trash-fill me-1"></i>
+                    Delete Trip
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</html>

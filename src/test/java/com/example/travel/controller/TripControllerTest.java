@@ -1,5 +1,6 @@
 package com.example.travel.controller;
 
+import com.example.travel.exception.TripNotFoundException;
 import com.example.travel.model.Trip;
 import com.example.travel.service.TripServiceInterface;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -62,6 +64,22 @@ public class TripControllerTest {
                 .param("startDate", "2024-06-01")
                 .param("endDate", "2024-06-07")
                 .param("cost", "1500.00"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    public void testDeleteTrip() throws Exception {
+        mockMvc.perform(post("/delete/1"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/"));
+    }
+
+    @Test
+    public void testDeleteNonExistentTrip() throws Exception {
+        doThrow(new TripNotFoundException("Trip not found")).when(tripService).deleteTrip(999L);
+
+        mockMvc.perform(post("/delete/999"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/"));
     }

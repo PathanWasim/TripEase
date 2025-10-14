@@ -162,6 +162,22 @@ const TripEase = {
 
     // Delete trip
     deleteTrip: function (tripId) {
+        // Show loading state on confirm button
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+        if (confirmBtn) {
+            TripEase.setLoadingState(confirmBtn, true);
+        }
+
+        // Hide the modal
+        const modal = document.getElementById('deleteConfirmModal');
+        if (modal) {
+            const bsModal = bootstrap.Modal.getInstance(modal);
+            if (bsModal) {
+                bsModal.hide();
+            }
+        }
+
+        // Create and submit form
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = `/delete/${tripId}`;
@@ -178,6 +194,10 @@ const TripEase = {
         }
 
         document.body.appendChild(form);
+
+        // Show toast notification
+        TripEase.showToast('Deleting trip...', 'info');
+
         form.submit();
     },
 
