@@ -2,34 +2,145 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout/main :: layout(~{::content})">
 
 <head>
-    <title>Error - TripEase</title>
+    <title th:text="${error != null ? error + ' - TripEase' : 'Error - TripEase'}">Error - TripEase</title>
 </head>
 
 <body>
     <div th:fragment="content">
         <div class="row justify-content-center">
-            <div class="col-lg-6">
-                <div class="text-center">
-                    <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 5rem;"></i>
+            <div class="col-lg-8">
+                <div class="text-center mb-4">
+                    <!-- Error Icon based on status -->
+                    <div th:switch="${status}">
+                        <i th:case="404" class="bi bi-search text-info" style="font-size: 5rem;"></i>
+                        <i th:case="400" class="bi bi-exclamation-circle-fill text-warning"
+                            style="font-size: 5rem;"></i>
+                        <i th:case="403" class="bi bi-shield-exclamation text-danger" style="font-size: 5rem;"></i>
+                        <i th:case="*" class="bi bi-exclamation-triangle-fill text-warning"
+                            style="font-size: 5rem;"></i>
+                    </div>
+
                     <h1 class="mt-3" th:text="${status != null ? status : '500'}">500</h1>
                     <h3 class="text-muted" th:text="${error != null ? error : 'Internal Server Error'}">
                         Internal Server Error
                     </h3>
-                    <p class="lead"
-                        th:text="${message != null ? message : 'Something went wrong. Please try again later.'}">
-                        Something went wrong. Please try again later.
-                    </p>
+                </div>
 
-                    <div class="mt-4">
-                        <a th:href="@{/}" class="btn btn-primary me-2">
-                            <i class="bi bi-house-fill me-1"></i>
-                            Go Home
-                        </a>
-                        <button onclick="history.back()" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-left me-1"></i>
-                            Go Back
-                        </button>
+                <!-- Error Message -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-info-circle me-2"></i>
+                            What happened?
+                        </h5>
+                        <p class="card-text"
+                            th:text="${message != null ? message : 'Something went wrong. Please try again later.'}">
+                            Something went wrong. Please try again later.
+                        </p>
+
+                        <!-- Validation Errors (if any) -->
+                        <div th:if="${validationErrors != null and !validationErrors.empty}" class="mt-3">
+                            <h6 class="text-danger">Validation Issues:</h6>
+                            <ul class="list-unstyled">
+                                <li th:each="error : ${validationErrors}" class="text-danger">
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    <span th:text="${error}">Validation error</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Export Error Details (if any) -->
+                        <div th:if="${exportFormat != null}" class="mt-3">
+                            <h6 class="text-info">Export Details:</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Format:</strong> <span th:text="${exportFormat}">CSV</span></li>
+                                <li th:if="${recordCount != null and recordCount > 0}">
+                                    <strong>Records:</strong> <span th:text="${recordCount}">0</span>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
+                </div>
+
+                <!-- Suggested Actions -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            What can you do?
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li th:if="${status == 404}">
+                                        <i class="bi bi-check-circle text-success me-1"></i>
+                                        Check the URL for typos
+                                    </li>
+                                    <li th:if="${status == 400}">
+                                        <i class="bi bi-check-circle text-success me-1"></i>
+                                        Verify your input data
+                                    </li>
+                                    <li>
+                                        <i class="bi bi-check-circle text-success me-1"></i>
+                                        Try refreshing the page
+                                    </li>
+                                    <li>
+                                        <i class="bi bi-check-circle text-success me-1"></i>
+                                        Go back to the previous page
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled">
+                                    <li>
+                                        <i class="bi bi-check-circle text-success me-1"></i>
+                                        Return to the home page
+                                    </li>
+                                    <li th:if="${status >= 500}">
+                                        <i class="bi bi-check-circle text-success me-1"></i>
+                                        Try again in a few minutes
+                                    </li>
+                                    <li th:if="${status >= 500}">
+                                        <i class="bi bi-check-circle text-success me-1"></i>
+                                        Contact support if the problem persists
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="text-center">
+                    <a th:href="@{/}" class="btn btn-primary me-2">
+                        <i class="bi bi-house-fill me-1"></i>
+                        Go Home
+                    </a>
+                    <button onclick="history.back()" class="btn btn-outline-secondary me-2">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Go Back
+                    </button>
+                    <button onclick="location.reload()" class="btn btn-outline-info">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        Refresh Page
+                    </button>
+                </div>
+
+                <!-- Error Details (for debugging) -->
+                <div th:if="${path != null or timestamp != null}" class="mt-4">
+                    <details class="text-muted small">
+                        <summary>Technical Details</summary>
+                        <div class="mt-2">
+                            <div th:if="${timestamp != null}">
+                                <strong>Timestamp:</strong> <span
+                                    th:text="${#temporals.format(timestamp, 'yyyy-MM-dd HH:mm:ss')}">2024-01-01
+                                    12:00:00</span>
+                            </div>
+                            <div th:if="${path != null}">
+                                <strong>Path:</strong> <span th:text="${path}">/path</span>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </div>
         </div>
