@@ -263,7 +263,8 @@ public class TripController {
      * Handle trip deletion
      */
     @PostMapping("/delete/{id}")
-    public String deleteTrip(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String deleteTrip(@PathVariable Long id, RedirectAttributes redirectAttributes,
+                            @RequestHeader(value = "Referer", required = false) String referer) {
         logger.debug("Deleting trip with ID: {}", id);
 
         try {
@@ -279,6 +280,10 @@ public class TripController {
             redirectAttributes.addFlashAttribute("errorMessage", "Error deleting trip. Please try again.");
         }
 
+        // Redirect back to the referring page if it's the trips list, otherwise go home
+        if (referer != null && referer.contains("/trips")) {
+            return "redirect:/trips";
+        }
         return REDIRECT_HOME;
     }
 

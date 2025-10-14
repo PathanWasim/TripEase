@@ -60,6 +60,10 @@ public class TravelStatisticsService {
                 BigDecimal avgCostPerTrip = tripRepository.getAverageCost();
                 stats.setAverageCostPerTrip(avgCostPerTrip != null ? avgCostPerTrip : BigDecimal.ZERO);
                 
+                // Get total days first
+                Long totalDays = tripRepository.getTotalDaysTraveled();
+                stats.setTotalDaysTraveled(totalDays != null ? totalDays : 0L);
+                
                 // Calculate average cost per day manually to avoid H2 DATEDIFF issues
                 if (stats.getTotalDaysTraveled() > 0) {
                     BigDecimal avgCostPerDay = stats.getTotalSpending().divide(
@@ -68,9 +72,6 @@ public class TravelStatisticsService {
                 } else {
                     stats.setAverageCostPerDay(BigDecimal.ZERO);
                 }
-                
-                Long totalDays = tripRepository.getTotalDaysTraveled();
-                stats.setTotalDaysTraveled(totalDays != null ? totalDays : 0L);
                 
                 Integer uniqueDestinations = tripRepository.getUniqueDestinationsCount();
                 stats.setUniqueDestinations(uniqueDestinations != null ? uniqueDestinations : 0);

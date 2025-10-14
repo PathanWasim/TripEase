@@ -391,7 +391,7 @@
                     </div>
                 </div>
                 <div class="col-md-6 text-md-end mt-3 mt-md-0">
-                    <p class="mb-0 text-muted">&copy; 2025 TripEase. Built with Spring Boot & Bootstrap</p>
+                    <p class="mb-0 text-muted">&copy; 2025 TripEase. All rights reserved.</p>
                 </div>
             </div>
         </div>
@@ -406,10 +406,16 @@
         document.addEventListener('DOMContentLoaded', function () {
             const ctx = document.getElementById('monthlyTrendsChart');
             if (ctx) {
-                // Get data from Thymeleaf
-                const chartLabels = /*[[${monthlyTrends != null ? monthlyTrends.![monthYear] : new java.util.ArrayList()}]]*/[];
-                const chartData = /*[[${monthlyTrends != null ? monthlyTrends.![spending] : new java.util.ArrayList()}]]*/[];
-                const formattedData = /*[[${monthlyTrends != null ? monthlyTrends.![formattedSpending] : new java.util.ArrayList()}]]*/[];
+                // Build data arrays from Thymeleaf
+                const chartLabels = [];
+                const chartData = [];
+                const formattedData = [];
+
+                /*[# th:each="trend : ${monthlyTrends}"]*/
+                chartLabels.push(/*[[${trend.monthYear}]]*/'');
+                chartData.push(/*[[${trend.spending}]]*/0);
+                formattedData.push(/*[[${trend.formattedSpending}]]*/'');
+                /*[/]*/
 
                 if (chartLabels.length > 0) {
                     new Chart(ctx, {
