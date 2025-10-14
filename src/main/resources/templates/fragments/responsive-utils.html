@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Responsive Navigation Fragment -->
+<nav th:fragment="responsive-navbar" class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <!-- Brand -->
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+            <i class="bi bi-airplane-fill me-2"></i>
+            <span class="d-none d-sm-inline">TripEase</span>
+            <span class="d-sm-none">TE</span>
+        </a>
+
+        <!-- Mobile Toggle Button -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navigation Links -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center" th:href="@{/}"
+                        th:classappend="${#request.requestURI == '/' ? 'active' : ''}">
+                        <i class="bi bi-house-fill me-2"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center" th:href="@{/add}"
+                        th:classappend="${#request.requestURI == '/add' ? 'active' : ''}">
+                        <i class="bi bi-plus-circle-fill me-2"></i>
+                        <span>Add Trip</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link d-flex align-items-center" th:href="@{/dashboard}"
+                        th:classappend="${#request.requestURI == '/dashboard' ? 'active' : ''}">
+                        <i class="bi bi-graph-up me-2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Right Side Navigation -->
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-gear-fill me-2"></i>
+                        <span class="d-lg-inline d-none">More</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item d-flex align-items-center" th:href="@{/export-options}">
+                                <i class="bi bi-download me-2"></i>Export Data
+                            </a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item d-flex align-items-center" th:href="@{/h2-console}" target="_blank">
+                                <i class="bi bi-database me-2"></i>Database Console
+                            </a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Responsive Card Fragment -->
+<div th:fragment="responsive-card (title, content, actions)" class="card h-100">
+    <div
+        class="card-header d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center">
+        <h5 class="card-title mb-2 mb-sm-0" th:text="${title}">Card Title</h5>
+        <div th:if="${actions}" class="d-flex flex-column flex-sm-row gap-2" th:utext="${actions}">
+            <!-- Actions will be inserted here -->
+        </div>
+    </div>
+    <div class="card-body" th:utext="${content}">
+        <!-- Content will be inserted here -->
+    </div>
+</div>
+
+<!-- Responsive Table Fragment -->
+<div th:fragment="responsive-table (headers, rows, actions)" class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th th:each="header : ${headers}" th:text="${header.text}" th:class="${header.class}" scope="col">Header
+                </th>
+                <th th:if="${actions}" class="text-center d-none d-md-table-cell">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="row : ${rows}">
+                <td th:each="cell, cellStat : ${row.cells}" th:text="${cell.text}" th:class="${cell.class}"
+                    th:attr="data-label=${headers[cellStat.index].text}">Cell</td>
+                <td th:if="${actions}" class="text-center d-none d-md-table-cell">
+                    <div th:utext="${row.actions}">
+                        <!-- Row actions will be inserted here -->
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Mobile Actions (shown only on mobile) -->
+    <div th:if="${actions}" class="d-md-none">
+        <div th:each="row : ${rows}" class="border-bottom py-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">Actions for <span th:text="${row.identifier}">item</span>:</small>
+                <div th:utext="${row.actions}">
+                    <!-- Mobile row actions -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Responsive Form Fragment -->
+<form th:fragment="responsive-form (fields, submitText, cancelUrl)" class="needs-validation" novalidate>
+    <div th:each="field : ${fields}" class="mb-3">
+        <!-- Text Input -->
+        <div th:if="${field.type == 'text'}" class="form-group">
+            <label th:for="${field.id}" class="form-label" th:text="${field.label}">Label</label>
+            <input type="text" th:id="${field.id}" th:name="${field.name}" th:value="${field.value}"
+                th:placeholder="${field.placeholder}" th:required="${field.required}"
+                th:class="'form-control' + (${field.error} ? ' is-invalid' : '')"
+                th:attr="maxlength=${field.maxLength}">
+            <div th:if="${field.error}" class="invalid-feedback" th:text="${field.error}">Error message</div>
+            <div th:if="${field.help}" class="form-text" th:text="${field.help}">Help text</div>
+        </div>
+
+        <!-- Date Input -->
+        <div th:if="${field.type == 'date'}" class="form-group">
+            <label th:for="${field.id}" class="form-label" th:text="${field.label}">Label</label>
+            <input type="date" th:id="${field.id}" th:name="${field.name}" th:value="${field.value}"
+                th:required="${field.required}" th:class="'form-control' + (${field.error} ? ' is-invalid' : '')">
+            <div th:if="${field.error}" class="invalid-feedback" th:text="${field.error}">Error message</div>
+            <div th:if="${field.help}" class="form-text" th:text="${field.help}">Help text</div>
+        </div>
+
+        <!-- Number Input -->
+        <div th:if="${field.type == 'number'}" class="form-group">
+            <label th:for="${field.id}" class="form-label" th:text="${field.label}">Label</label>
+            <div th:if="${field.prefix}" class="input-group">
+                <span class="input-group-text" th:text="${field.prefix}">$</span>
+                <input type="number" th:id="${field.id}" th:name="${field.name}" th:value="${field.value}"
+                    th:placeholder="${field.placeholder}" th:required="${field.required}"
+                    th:class="'form-control' + (${field.error} ? ' is-invalid' : '')"
+                    th:attr="min=${field.min}, max=${field.max}, step=${field.step}">
+                <div th:if="${field.error}" class="invalid-feedback" th:text="${field.error}">Error message</div>
+            </div>
+            <input th:unless="${field.prefix}" type="number" th:id="${field.id}" th:name="${field.name}"
+                th:value="${field.value}" th:placeholder="${field.placeholder}" th:required="${field.required}"
+                th:class="'form-control' + (${field.error} ? ' is-invalid' : '')"
+                th:attr="min=${field.min}, max=${field.max}, step=${field.step}">
+            <div th:if="${field.help}" class="form-text" th:text="${field.help}">Help text</div>
+        </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mt-4">
+        <a th:if="${cancelUrl}" th:href="${cancelUrl}" class="btn btn-outline-secondary order-2 order-sm-1">
+            <i class="bi bi-x-lg me-1"></i>
+            Cancel
+        </a>
+        <button type="submit" class="btn btn-primary order-1 order-sm-2">
+            <i class="bi bi-check-circle-fill me-1"></i>
+            <span th:text="${submitText ?: 'Submit'}">Submit</span>
+        </button>
+    </div>
+</form>
+
+<!-- Responsive Alert Fragment -->
+<div th:fragment="responsive-alert (type, title, message, dismissible)"
+    th:class="'alert alert-' + ${type} + (${dismissible} ? ' alert-dismissible fade show' : '')" role="alert">
+    <div class="d-flex align-items-start">
+        <div class="flex-shrink-0 me-2">
+            <i th:class="${type == 'success' ? 'bi bi-check-circle-fill' : 
+                         type == 'danger' ? 'bi bi-exclamation-triangle-fill' : 
+                         type == 'warning' ? 'bi bi-exclamation-triangle-fill' : 
+                         'bi bi-info-circle-fill'}"></i>
+        </div>
+        <div class="flex-grow-1">
+            <h6 th:if="${title}" class="alert-heading mb-1" th:text="${title}">Alert Title</h6>
+            <div th:text="${message}">Alert message</div>
+        </div>
+        <button th:if="${dismissible}" type="button" class="btn-close" data-bs-dismiss="alert"
+            aria-label="Close"></button>
+    </div>
+</div>
+
+<!-- Responsive Pagination Fragment -->
+<nav th:fragment="responsive-pagination (page)" th:if="${page.totalPages > 1}" aria-label="Page navigation">
+    <!-- Desktop Pagination -->
+    <ul class="pagination justify-content-center d-none d-md-flex">
+        <!-- Previous Page -->
+        <li class="page-item" th:classappend="${!page.hasPrevious()} ? 'disabled'">
+            <a class="page-link"
+                th:href="${page.hasPrevious()} ? @{''(page=${page.number - 1}, size=${page.size})} : '#'"
+                aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+
+        <!-- Page Numbers -->
+        <li th:each="pageNum : ${#numbers.sequence(0, page.totalPages - 1)}" class="page-item"
+            th:classappend="${pageNum == page.number} ? 'active'">
+            <a class="page-link" th:href="@{''(page=${pageNum}, size=${page.size})}" th:text="${pageNum + 1}">1</a>
+        </li>
+
+        <!-- Next Page -->
+        <li class="page-item" th:classappend="${!page.hasNext()} ? 'disabled'">
+            <a class="page-link" th:href="${page.hasNext()} ? @{''(page=${page.number + 1}, size=${page.size})} : '#'"
+                aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Mobile Pagination -->
+    <div class="d-md-none">
+        <div class="d-flex justify-content-between align-items-center">
+            <button class="btn btn-outline-primary" th:disabled="${!page.hasPrevious()}"
+                th:onclick="'window.location.href=\'' + ${page.hasPrevious() ? @{''(page=${page.number - 1}, size=${page.size})} : '#'} + '\''">
+                <i class="bi bi-chevron-left"></i> Previous
+            </button>
+
+            <span class="text-muted">
+                Page <span th:text="${page.number + 1}">1</span> of <span th:text="${page.totalPages}">10</span>
+            </span>
+
+            <button class="btn btn-outline-primary" th:disabled="${!page.hasNext()}"
+                th:onclick="'window.location.href=\'' + ${page.hasNext() ? @{''(page=${page.number + 1}, size=${page.size})} : '#'} + '\''">
+                Next <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Page Info -->
+    <div class="text-center text-muted small mt-2">
+        Showing <span th:text="${page.numberOfElements}">10</span> of
+        <span th:text="${page.totalElements}">100</span> items
+    </div>
+</nav>
+
+<!-- Responsive Loading Spinner -->
+<div th:fragment="loading-spinner (size, text)"
+    th:class="'d-flex flex-column align-items-center justify-content-center p-4 ' + ${size == 'large' ? 'py-5' : ''}">
+    <div th:class="'spinner-border text-primary ' + ${size == 'large' ? 'spinner-border-lg' : ''}" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <div th:if="${text}" class="mt-2 text-muted" th:text="${text}">Loading...</div>
+</div>
+
+</html>

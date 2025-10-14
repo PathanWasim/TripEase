@@ -411,3 +411,366 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Export for global access
 window.TripEase = TripEase;
+// E
+nhanced Responsive and Accessibility Features
+TripEase.responsive = {
+
+    // Initialize responsive features
+    init: function () {
+        this.setupResponsiveNavigation();
+        this.setupResponsiveTables();
+        this.setupTouchEnhancements();
+        this.setupAccessibilityFeatures();
+        this.setupResponsiveModals();
+        console.log('Responsive features initialized');
+    },
+
+    // Enhanced navigation for mobile
+    setupResponsiveNavigation: function () {
+        const navbar = document.querySelector('.navbar');
+        const navbarToggler = document.querySelector('.navbar-toggler');
+        const navbarCollapse = document.querySelector('.navbar-collapse');
+
+        if (navbarToggler && navbarCollapse) {
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', function (e) {
+                if (!navbar.contains(e.target) && navbarCollapse.classList.contains('show')) {
+                    const bsCollapse = new bootstrap.Collapse(navbarCollapse, {
+                        toggle: false
+                    });
+                    bsCollapse.hide();
+                }
+            });
+
+            // Close mobile menu when clicking on nav links
+            const navLinks = navbarCollapse.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function () {
+                    if (window.innerWidth < 992) {
+                        const bsCollapse = new bootstrap.Collapse(navbarCollapse, {
+                            toggle: false
+                        });
+                        bsCollapse.hide();
+                    }
+                });
+            });
+        }
+    },
+
+    // Make tables more responsive
+    setupResponsiveTables: function () {
+        const tables = document.querySelectorAll('.table-responsive table');
+
+        tables.forEach(table => {
+            // Add mobile-friendly data attributes
+            const headers = table.querySelectorAll('thead th');
+            const rows = table.querySelectorAll('tbody tr');
+
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                cells.forEach((cell, index) => {
+                    if (headers[index]) {
+                        cell.setAttribute('data-label', headers[index].textContent.trim());
+                    }
+                });
+            });
+
+            // Add horizontal scroll indicator for mobile
+            if (window.innerWidth <= 768) {
+                const container = table.closest('.table-responsive');
+                if (container) {
+                    container.addEventListener('scroll', function () {
+                        const scrollLeft = this.scrollLeft;
+                        const scrollWidth = this.scrollWidth;
+                        const clientWidth = this.clientWidth;
+
+                        // Add visual indicators for scrollable content
+                        if (scrollLeft > 0) {
+                            this.classList.add('scrolled-left');
+                        } else {
+                            this.classList.remove('scrolled-left');
+                        }
+
+                        if (scrollLeft < scrollWidth - clientWidth - 1) {
+                            this.classList.add('scrollable-right');
+                        } else {
+                            this.classList.remove('scrollable-right');
+                        }
+                    });
+                }
+            }
+        });
+    },
+
+    // Enhanced touch interactions
+    setupTouchEnhancements: function () {
+        // Add touch feedback to interactive elements
+        const interactiveElements = document.querySelectorAll('.btn, .card, .nav-link');
+
+        interactiveElements.forEach(element => {
+            element.addEventListener('touchstart', function () {
+                this.classList.add('touch-active');
+            });
+
+            element.addEventListener('touchend', function () {
+                setTimeout(() => {
+                    this.classList.remove('touch-active');
+                }, 150);
+            });
+        });
+
+        // Improve form interactions on touch devices
+        const formControls = document.querySelectorAll('.form-control, .form-select');
+        formControls.forEach(control => {
+            // Prevent zoom on iOS when focusing inputs
+            if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+                control.addEventListener('focus', function () {
+                    this.style.fontSize = '16px';
+                });
+
+                control.addEventListener('blur', function () {
+                    this.style.fontSize = '';
+                });
+            }
+        });
+    },
+
+    // Accessibility enhancements
+    setupAccessibilityFeatures: function () {
+        // Add skip to content link
+        this.addSkipToContentLink();
+
+        // Enhance keyboard navigation
+        this.enhanceKeyboardNavigation();
+
+        // Add ARIA labels and descriptions
+        this.enhanceAriaLabels();
+
+        // Improve focus management
+        this.improveFocusManagement();
+    },
+
+    // Add skip to content link for screen readers
+    addSkipToContentLink: function () {
+        const skipLink = document.createElement('a');
+        skipLink.href = '#main-content';
+        skipLink.className = 'skip-link';
+        skipLink.textContent = 'Skip to main content';
+
+        document.body.insertBefore(skipLink, document.body.firstChild);
+
+        // Add main content ID if it doesn't exist
+        const mainContent = document.querySelector('main') || document.querySelector('.container').parentElement;
+        if (mainContent && !mainContent.id) {
+            mainContent.id = 'main-content';
+        }
+    },
+
+    // Enhanced keyboard navigation
+    enhanceKeyboardNavigation: function () {
+        // Add keyboard support for custom interactive elements
+        const customButtons = document.querySelectorAll('[role="button"]:not(button)');
+
+        customButtons.forEach(button => {
+            button.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.click();
+                }
+            });
+        });
+
+        // Improve table keyboard navigation
+        const tables = document.querySelectorAll('table');
+        tables.forEach(table => {
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach((row, index) => {
+                row.setAttribute('tabindex', '0');
+                row.addEventListener('keydown', function (e) {
+                    if (e.key === 'ArrowDown' && rows[index + 1]) {
+                        rows[index + 1].focus();
+                    } else if (e.key === 'ArrowUp' && rows[index - 1]) {
+                        rows[index - 1].focus();
+                    }
+                });
+            });
+        });
+    },
+
+    // Enhance ARIA labels and descriptions
+    enhanceAriaLabels: function () {
+        // Add ARIA labels to form controls without labels
+        const formControls = document.querySelectorAll('.form-control, .form-select');
+        formControls.forEach(control => {
+            if (!control.getAttribute('aria-label') && !control.getAttribute('aria-labelledby')) {
+                const label = control.closest('.form-group, .mb-3')?.querySelector('label');
+                if (label) {
+                    const labelId = 'label-' + Math.random().toString(36).substr(2, 9);
+                    label.id = labelId;
+                    control.setAttribute('aria-labelledby', labelId);
+                }
+            }
+        });
+
+        // Add ARIA descriptions to validation messages
+        const invalidFeedbacks = document.querySelectorAll('.invalid-feedback');
+        invalidFeedbacks.forEach(feedback => {
+            const control = feedback.previousElementSibling;
+            if (control && control.classList.contains('form-control')) {
+                const descId = 'desc-' + Math.random().toString(36).substr(2, 9);
+                feedback.id = descId;
+                control.setAttribute('aria-describedby', descId);
+            }
+        });
+
+        // Add ARIA labels to action buttons
+        const actionButtons = document.querySelectorAll('.action-buttons .btn');
+        actionButtons.forEach(button => {
+            if (!button.getAttribute('aria-label')) {
+                const icon = button.querySelector('i');
+                const text = button.textContent.trim();
+                if (icon && !text) {
+                    // Button has only icon, add descriptive label
+                    if (icon.classList.contains('bi-pencil-fill')) {
+                        button.setAttribute('aria-label', 'Edit trip');
+                    } else if (icon.classList.contains('bi-trash-fill')) {
+                        button.setAttribute('aria-label', 'Delete trip');
+                    }
+                }
+            }
+        });
+    },
+
+    // Improve focus management
+    improveFocusManagement: function () {
+        // Trap focus in modals
+        const modals = document.querySelectorAll('.modal');
+        modals.forEach(modal => {
+            modal.addEventListener('shown.bs.modal', function () {
+                const focusableElements = this.querySelectorAll(
+                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+                );
+                if (focusableElements.length > 0) {
+                    focusableElements[0].focus();
+                }
+            });
+        });
+
+        // Manage focus for dynamic content
+        const observer = new MutationObserver(function (mutations) {
+            mutations.forEach(function (mutation) {
+                if (mutation.type === 'childList') {
+                    mutation.addedNodes.forEach(function (node) {
+                        if (node.nodeType === 1) { // Element node
+                            const focusableElement = node.querySelector('button, [href], input, select, textarea');
+                            if (focusableElement && node.classList.contains('alert')) {
+                                // Focus on new alert messages for screen readers
+                                focusableElement.focus();
+                            }
+                        }
+                    });
+                }
+            });
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    },
+
+    // Enhanced modal behavior for mobile
+    setupResponsiveModals: function () {
+        const modals = document.querySelectorAll('.modal');
+
+        modals.forEach(modal => {
+            // Adjust modal size based on screen size
+            modal.addEventListener('show.bs.modal', function () {
+                if (window.innerWidth <= 576) {
+                    const modalDialog = this.querySelector('.modal-dialog');
+                    modalDialog.classList.add('modal-fullscreen-sm-down');
+                }
+            });
+
+            // Improve touch scrolling in modals
+            const modalBody = modal.querySelector('.modal-body');
+            if (modalBody) {
+                modalBody.style.webkitOverflowScrolling = 'touch';
+            }
+        });
+    },
+
+    // Responsive image handling
+    setupResponsiveImages: function () {
+        const images = document.querySelectorAll('img');
+
+        images.forEach(img => {
+            // Add loading="lazy" for performance
+            if (!img.hasAttribute('loading')) {
+                img.setAttribute('loading', 'lazy');
+            }
+
+            // Add responsive classes if not present
+            if (!img.classList.contains('img-fluid')) {
+                img.classList.add('img-fluid');
+            }
+        });
+    },
+
+    // Handle orientation changes
+    handleOrientationChange: function () {
+        window.addEventListener('orientationchange', function () {
+            // Recalculate layouts after orientation change
+            setTimeout(() => {
+                // Trigger resize event to recalculate chart sizes
+                window.dispatchEvent(new Event('resize'));
+
+                // Refresh any responsive components
+                TripEase.responsive.refreshResponsiveComponents();
+            }, 100);
+        });
+    },
+
+    // Refresh responsive components
+    refreshResponsiveComponents: function () {
+        // Refresh charts if they exist
+        if (window.Chart) {
+            Chart.helpers.each(Chart.instances, function (instance) {
+                instance.resize();
+            });
+        }
+
+        // Refresh any other responsive components
+        const responsiveElements = document.querySelectorAll('[data-responsive]');
+        responsiveElements.forEach(element => {
+            // Trigger custom refresh event
+            element.dispatchEvent(new CustomEvent('responsive-refresh'));
+        });
+    }
+};
+
+// Initialize responsive features when DOM is loaded
+document.addEventListener('DOMContentLoaded', function () {
+    TripEase.responsive.init();
+    TripEase.responsive.handleOrientationChange();
+});
+
+// Handle window resize events
+window.addEventListener('resize', function () {
+    clearTimeout(this.resizeTimeout);
+    this.resizeTimeout = setTimeout(() => {
+        TripEase.responsive.refreshResponsiveComponents();
+    }, 250);
+});
+
+// Add CSS classes for touch devices
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    document.documentElement.classList.add('touch-device');
+} else {
+    document.documentElement.classList.add('no-touch');
+}
+
+// Add CSS class for reduced motion preference
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('reduced-motion');
+}
