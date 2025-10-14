@@ -2,12 +2,11 @@ package com.example.travel.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
-import org.springframework.security.web.util.matcher.AntPathMatcher;
+
 
 /**
  * Security configuration for the Travel Management System.
@@ -43,27 +42,20 @@ public class SecurityConfig {
             
             // Configure security headers
             .headers(headers -> headers
-                .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny) // Prevent clickjacking
-                .contentTypeOptions(HeadersConfigurer.ContentTypeOptionsConfig::and) // Prevent MIME sniffing
+                .frameOptions(frameOptions -> frameOptions.deny()) // Prevent clickjacking
+                .contentTypeOptions(Customizer.withDefaults()) // Prevent MIME sniffing
                 .httpStrictTransportSecurity(hstsConfig -> hstsConfig
                     .maxAgeInSeconds(31536000) // 1 year
-                    .includeSubdomains(true)
-                    .preload(true)
-                )
-                .referrerPolicy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)
-                .and()
-                .httpStrictTransportSecurity(hstsConfig -> hstsConfig
-                    .requestMatcher(request -> request.isSecure())
+                    .includeSubDomains(true)
                 )
             )
             
             // Configure session management
             .sessionManagement(session -> session
-                .maximumSessions(1) // Limit concurrent sessions
-                .maxSessionsPreventsLogin(false) // Allow new login to invalidate old session
-                .and()
                 .sessionFixation().migrateSession() // Prevent session fixation attacks
                 .invalidSessionUrl("/")
+                .maximumSessions(1) // Limit concurrent sessions
+                .maxSessionsPreventsLogin(false) // Allow new login to invalidate old session
             );
 
         return http.build();

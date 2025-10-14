@@ -146,15 +146,15 @@ public class MetricsService {
 
     // Gauge methods for current state metrics
     public void registerTripCountGauge(java.util.function.Supplier<Number> tripCountSupplier) {
-        meterRegistry.gauge("trips.total.count", tripCountSupplier);
+        meterRegistry.gauge("trips.total.count", tripCountSupplier, supplier -> supplier.get().doubleValue());
     }
 
     public void registerActiveTripCountGauge(java.util.function.Supplier<Number> activeTripCountSupplier) {
-        meterRegistry.gauge("trips.active.count", activeTripCountSupplier);
+        meterRegistry.gauge("trips.active.count", activeTripCountSupplier, supplier -> supplier.get().doubleValue());
     }
 
     public void registerTotalCostGauge(java.util.function.Supplier<Number> totalCostSupplier) {
-        meterRegistry.gauge("trips.total.cost", totalCostSupplier);
+        meterRegistry.gauge("trips.total.cost", totalCostSupplier, supplier -> supplier.get().doubleValue());
     }
 
     // Custom metrics for business insights

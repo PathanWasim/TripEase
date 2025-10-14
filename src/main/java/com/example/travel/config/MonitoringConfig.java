@@ -3,16 +3,13 @@ package com.example.travel.config;
 import io.micrometer.core.aop.TimedAspect;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
-import org.springframework.boot.actuate.health.Health;
-import org.springframework.boot.actuate.health.HealthIndicator;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.actuate.info.InfoContributor;
 import org.springframework.boot.actuate.info.InfoEndpoint;
 
-import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.SQLException;
+
 import java.time.LocalDateTime;
 import java.util.Map;
 
@@ -30,13 +27,7 @@ public class MonitoringConfig {
         return new TimedAspect(registry);
     }
 
-    /**
-     * Custom health indicator for database connectivity
-     */
-    @Bean
-    public HealthIndicator databaseHealthIndicator(DataSource dataSource) {
-        return new DatabaseHealthIndicator(dataSource);
-    }
+
 
     /**
      * Custom info contributor for application information
@@ -60,35 +51,5 @@ public class MonitoringConfig {
         };
     }
 
-    /**
-     * Custom database health indicator implementation
-     */
-    public static class DatabaseHealthIndicator implements HealthIndicator {
-        private final DataSource dataSource;
 
-        public DatabaseHealthIndicator(DataSource dataSource) {
-            this.dataSource = dataSource;
-        }
-
-        @Override
-        public Health health() {
-            try (Connection connection = dataSource.getConnection()) {
-                if (connection.isValid(1)) {
-                    return Health.up()
-                            .withDetail("database", "Available")
-                            .withDetail("connection-timeout", "1 second")
-                            .build();
-                } else {
-                    return Health.down()
-                            .withDetail("database", "Connection validation failed")
-                            .build();
-                }
-            } catch (SQLException e) {
-                return Health.down()
-                        .withDetail("database", "Connection failed")
-                        .withDetail("error", e.getMessage())
-                        .build();
-            }
-        }
-    }
 }
