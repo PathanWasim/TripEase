@@ -4,17 +4,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TripEase - Your Travel Management System</title>
+    <title>All Trips - TripEase</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
     <link th:href="@{/css/style.css}" rel="stylesheet">
+    <style>
+        .trip-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .trip-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            color: #6c757d;
+        }
+
+        .cost-highlight {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+    </style>
 </head>
 
-<body>
+<body class="bg-light">
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
         <div class="container">
-            <a class="navbar-brand" th:href="@{/}">
+            <a class="navbar-brand fw-bold" href="/">
                 <i class="bi bi-airplane-engines me-2"></i>
                 TripEase
             </a>
@@ -22,19 +49,24 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
+                <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" th:href="@{/}">
+                        <a class="nav-link" href="/">
                             <i class="bi bi-house-door me-1"></i>Home
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" th:href="@{/add}">
+                        <a class="nav-link active" href="/trips">
+                            <i class="bi bi-list me-1"></i>All Trips
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/add">
                             <i class="bi bi-plus-circle me-1"></i>Add Trip
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" th:href="@{/dashboard}">
+                        <a class="nav-link" href="/dashboard">
                             <i class="bi bi-graph-up me-1"></i>Dashboard
                         </a>
                     </li>
@@ -43,208 +75,195 @@
         </div>
     </nav>
 
-    <!-- Main Content -->
-    <div class="container-fluid py-4">
-        <div class="row">
+    <div class="container mt-4">
+        <!-- Page Header -->
+        <div class="row mb-4">
             <div class="col-12">
-                <!-- Page Header -->
-                <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <h1 class="h2 mb-1">
-                            <i class="bi bi-airplane-engines text-primary me-2"></i>
-                            Your Travel Adventures
-                        </h1>
-                        <p class="text-muted mb-0">Manage and explore your incredible journeys</p>
+                        <h2 class="fw-bold text-dark mb-1">
+                            <i class="bi bi-airplane-engines text-primary me-2"></i>All Trips
+                        </h2>
+                        <p class="text-muted mb-0">Manage and view all your travel experiences</p>
                     </div>
-                    <div>
-                        <a th:href="@{/add}" class="btn btn-primary">
-                            <i class="bi bi-plus-circle me-1"></i>
-                            Add New Trip
+                    <a href="/add" class="btn btn-primary">
+                        <i class="bi bi-plus-circle-fill me-1"></i>Add New Trip
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${successMessage}">Success message</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${errorMessage}">Error message</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${trips == null or trips.empty}" class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-suitcase-lg empty-state-icon mb-4"></i>
+                        <h3 class="fw-bold text-dark mb-3">No Trips Found</h3>
+                        <p class="text-muted mb-4 lead">You haven't added any trips yet. Start planning your next
+                            adventure!</p>
+                        <div class="row justify-content-center mb-4">
+                            <div class="col-md-8 col-lg-6">
+                                <div class="row g-3 text-start">
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                            <span class="text-dark">Track expenses in ₹</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                            <span class="text-dark">Analyze spending patterns</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                            <span class="text-dark">View travel insights</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                            <span class="text-dark">Plan future adventures</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="/add" class="btn btn-primary btn-lg">
+                            <i class="bi bi-plus-circle-fill me-2"></i>
+                            Add Your First Trip
                         </a>
                     </div>
                 </div>
+            </div>
+        </div>
 
-                <!-- Debug Info -->
-                <div class="alert alert-info mb-4">
-                    <h5>Debug Information:</h5>
-                    <p>Total trips in database: <strong
-                            th:text="${tripsPage != null ? tripsPage.totalElements : 'N/A'}">N/A</strong></p>
-                    <p>Trips on current page: <strong th:text="${trips != null ? trips.size() : 'N/A'}">N/A</strong></p>
-                    <p>Current page: <strong th:text="${currentPage != null ? currentPage : 'N/A'}">N/A</strong></p>
-                </div>
-
-                <!-- Empty State -->
-                <div th:if="${trips == null or trips.empty}" class="text-center py-5">
-                    <div class="mb-4">
-                        <i class="bi bi-suitcase-lg text-muted" style="font-size: 4rem;"></i>
-                    </div>
-                    <h3 class="h4 mb-3">Ready for Your First Adventure?</h3>
-                    <p class="text-muted mb-4">Your travel journal is waiting to be filled with amazing memories and
-                        experiences.</p>
-                    <a th:href="@{/add}" class="btn btn-primary btn-lg">
-                        <i class="bi bi-plus-circle-fill me-2"></i>
-                        Start Your Journey
-                    </a>
-                </div>
-
-                <!-- Trips Content -->
-                <div th:if="${trips != null and !trips.empty}">
-                    <!-- Stats Cards -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-3 col-sm-6">
-                            <div class="card bg-primary text-white">
-                                <div class="card-body text-center">
-                                    <i class="bi bi-airplane" style="font-size: 2rem;"></i>
-                                    <h3 class="mt-2 mb-0" th:text="${tripsPage.totalElements}">0</h3>
-                                    <p class="mb-0">Total Trips</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3 col-sm-6">
-                            <div class="card bg-success text-white">
-                                <div class="card-body text-center">
-                                    <i class="bi bi-currency-dollar" style="font-size: 2rem;"></i>
-                                    <h3 class="mt-2 mb-0" th:text="${'$' + #aggregates.sum(trips.![cost])}">$0</h3>
-                                    <p class="mb-0">Total Cost</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3 col-sm-6">
-                            <div class="card bg-info text-white">
-                                <div class="card-body text-center">
-                                    <i class="bi bi-calendar-event" style="font-size: 2rem;"></i>
-                                    <h3 class="mt-2 mb-0" th:text="${#aggregates.sum(trips.![tripDurationDays])}">0</h3>
-                                    <p class="mb-0">Total Days</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3 col-sm-6">
-                            <div class="card bg-warning text-white">
-                                <div class="card-body text-center">
-                                    <i class="bi bi-globe" style="font-size: 2rem;"></i>
-                                    <h3 class="mt-2 mb-0">8</h3>
-                                    <p class="mb-0">Countries</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Trips Table -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">
-                                <i class="bi bi-list-ul me-2"></i>
-                                Your Trips
+        <!-- Trips Grid -->
+        <div th:if="${trips != null and !trips.empty}" class="row g-4">
+            <div class="col-lg-4 col-md-6" th:each="trip : ${trips}">
+                <div class="trip-card card h-100">
+                    <div class="card-body p-4">
+                        <!-- Trip Header -->
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="card-title text-primary mb-0 fw-bold" th:text="${trip.destination}">Mumbai, India
                             </h5>
+                            <span class="badge status-badge" th:classappend="${trip.status.badgeClass}"
+                                th:text="${trip.status.displayName}">Active</span>
                         </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-hover">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th><i class="bi bi-geo-alt me-1"></i>Destination</th>
-                                            <th><i class="bi bi-calendar-event me-1"></i>Start Date</th>
-                                            <th><i class="bi bi-calendar-check me-1"></i>End Date</th>
-                                            <th><i class="bi bi-currency-dollar me-1"></i>Cost</th>
-                                            <th><i class="bi bi-clock me-1"></i>Duration</th>
-                                            <th><i class="bi bi-activity me-1"></i>Status</th>
-                                            <th class="text-center"><i class="bi bi-gear me-1"></i>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr th:each="trip : ${trips}">
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <i class="bi bi-pin-map-fill text-primary me-2"></i>
-                                                    <div>
-                                                        <div class="fw-bold" th:text="${trip.destination}">Paris, France
-                                                        </div>
-                                                        <small class="text-muted" th:text="${'Trip #' + trip.id}">Trip
-                                                            #1</small>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td th:text="${#temporals.format(trip.startDate, 'MMM dd, yyyy')}">Jan 15,
-                                                2024</td>
-                                            <td th:text="${#temporals.format(trip.endDate, 'MMM dd, yyyy')}">Jan 20,
-                                                2024</td>
-                                            <td>
-                                                <span class="fw-bold text-success"
-                                                    th:text="${'$' + #numbers.formatDecimal(trip.cost, 1, 2)}">$1,500.00</span>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-info"
-                                                    th:text="${trip.tripDurationDays + ' days'}">5 days</span>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-success"
-                                                    th:if="${trip.startDate.isBefore(T(java.time.LocalDate).now()) and trip.endDate.isAfter(T(java.time.LocalDate).now())}">
-                                                    <i class="bi bi-play-circle-fill me-1"></i>Active
-                                                </span>
-                                                <span class="badge bg-primary"
-                                                    th:if="${trip.startDate.isAfter(T(java.time.LocalDate).now())}">
-                                                    <i class="bi bi-clock-fill me-1"></i>Upcoming
-                                                </span>
-                                                <span class="badge bg-secondary"
-                                                    th:if="${trip.endDate.isBefore(T(java.time.LocalDate).now())}">
-                                                    <i class="bi bi-check-circle-fill me-1"></i>Completed
-                                                </span>
-                                            </td>
-                                            <td class="text-center">
-                                                <div class="btn-group" role="group">
-                                                    <a th:href="@{/edit/{id}(id=${trip.id})}"
-                                                        class="btn btn-sm btn-outline-primary" title="Edit Trip">
-                                                        <i class="bi bi-pencil"></i>
-                                                    </a>
-                                                    <a th:href="@{/delete/{id}(id=${trip.id})}"
-                                                        class="btn btn-sm btn-outline-danger" title="Delete Trip"
-                                                        onclick="return confirm('Are you sure you want to delete this trip?')">
-                                                        <i class="bi bi-trash"></i>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+
+                        <!-- Trip Details -->
+                        <div class="trip-details mb-3">
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Duration</small>
+                                    <span class="fw-medium text-dark" th:text="${trip.durationDescription}">5
+                                        days</span>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <small class="text-muted d-block">Total Cost</small>
+                                    <span class="cost-highlight text-success"
+                                        th:text="${trip.formattedCost}">₹25,000</span>
+                                </div>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <small class="text-muted d-block">Per Day</small>
+                                    <span class="text-info" th:text="${trip.formattedCostPerDay}">₹5,000</span>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <small class="text-muted d-block">Category</small>
+                                    <span class="badge bg-light text-dark"
+                                        th:text="${trip.efficiencyRating}">MODERATE</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Quick Actions -->
-                    <div class="row g-3 mt-4">
-                        <div class="col-md-4">
-                            <a th:href="@{/add}" class="btn btn-primary w-100">
-                                <i class="bi bi-plus-circle-fill me-2"></i>
-                                Add New Trip
-                            </a>
+                        <!-- Trip Dates -->
+                        <div class="trip-dates text-center mb-3 p-2 bg-light rounded">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar-event me-1"></i>
+                                <span th:text="${#temporals.format(trip.startDate, 'dd/MM/yyyy')}">15/01/2024</span>
+                                <span class="mx-1">to</span>
+                                <span th:text="${#temporals.format(trip.endDate, 'dd/MM/yyyy')}">20/01/2024</span>
+                            </small>
                         </div>
-                        <div class="col-md-4">
-                            <a th:href="@{/dashboard}" class="btn btn-outline-primary w-100">
-                                <i class="bi bi-graph-up me-2"></i>
-                                View Dashboard
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            <a th:href="@{/edit/{id}(id=${trip.id})}" class="btn btn-outline-primary btn-sm flex-fill">
+                                <i class="bi bi-pencil me-1"></i>Edit
                             </a>
-                        </div>
-                        <div class="col-md-4">
-                            <button type="button" class="btn btn-outline-secondary w-100" onclick="exportTrips()">
-                                <i class="bi bi-download me-2"></i>
-                                Export Data
-                            </button>
+                            <a th:href="@{/delete/{id}(id=${trip.id})}" class="btn btn-outline-danger btn-sm"
+                                onclick="return confirm('Are you sure you want to delete this trip?')"
+                                title="Delete Trip">
+                                <i class="bi bi-trash"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- Pagination -->
+        <nav th:if="${tripsPage != null and tripsPage.totalPages > 1}" class="mt-5">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${tripsPage.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/trips(page=${tripsPage.number - 1}, size=${tripsPage.size})}">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </a>
+                </li>
+                <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, tripsPage.totalPages - 1)}"
+                    th:classappend="${pageNum == tripsPage.number} ? 'active'">
+                    <a class="page-link" th:href="@{/trips(page=${pageNum}, size=${tripsPage.size})}"
+                        th:text="${pageNum + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${tripsPage.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/trips(page=${tripsPage.number + 1}, size=${tripsPage.size})}">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
     </div>
 
-    <!-- Scripts -->
+    <!-- Footer -->
+    <footer class="bg-white border-top py-4 mt-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-airplane-engines text-primary me-2 fs-4"></i>
+                        <div>
+                            <h5 class="mb-0 text-dark">TripEase</h5>
+                            <small class="text-muted">Your Travel Management System</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <p class="mb-0 text-muted">&copy; 2025 TripEase. Built with Spring Boot & Bootstrap</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script th:src="@{/js/app.js}"></script>
-
-    <script>
-        function exportTrips() {
-            alert('Export functionality would be implemented here!');
-        }
-    </script>
 </body>
 
 </html>

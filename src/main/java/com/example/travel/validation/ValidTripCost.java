@@ -20,6 +20,6 @@ public @interface ValidTripCost {
     
     // Configuration parameters
     double minCost() default 0.01;      // Minimum cost
-    double maxCost() default 100000.00; // Maximum cost
-    double warningThreshold() default 10000.00; // Threshold for expensive trip warning
+    double maxCost() default 10000000.00; // Maximum cost (₹1 crore)
+    double warningThreshold() default 50000.00; // Threshold for expensive trip warning
 }

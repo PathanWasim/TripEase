@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripEase - Your Travel Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-icon {
+            font-size: 8rem;
+            opacity: 0.9;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .stat-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .metric-icon {
+            width: 80px;
+            height: 80px;
+        }
+
+        .trip-card {
+            transition: transform 0.2s ease;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .trip-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            color: #6c757d;
+        }
+
+        .text-white-75 {
+            color: rgba(255, 255, 255, 0.75) !important;
+        }
+
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%) !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-airplane-engines me-2"></i>
+                TripEase
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">
+                            <i class="bi bi-house-door me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/trips">
+                            <i class="bi bi-list me-1"></i>All Trips
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/add">
+                            <i class="bi bi-plus-circle me-1"></i>Add Trip
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="bi bi-graph-up me-1"></i>Dashboard
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-section text-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-3">Welcome to TripEase</h1>
+                    <p class="lead mb-4">Your personal travel companion for managing journeys across India and beyond.
+                        Track expenses, analyze patterns, and plan your next adventure with ease.</p>
+
+                    <!-- Hero Statistics -->
+                    <div th:if="${hasTrips}" class="row g-3 mb-4">
+                        <div class="col-6 col-md-3">
+                            <div class="text-center">
+                                <div class="h2 mb-0" th:text="${statistics.totalTrips}">0</div>
+                                <small class="text-white-75">Total Trips</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="text-center">
+                                <div class="h2 mb-0" th:text="${statistics.formattedTotalSpending}">₹0</div>
+                                <small class="text-white-75">Total Spent</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="text-center">
+                                <div class="h2 mb-0" th:text="${statistics.uniqueDestinations}">0</div>
+                                <small class="text-white-75">Destinations</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="text-center">
+                                <div class="h2 mb-0" th:text="${statistics.totalDaysTraveled}">0</div>
+                                <small class="text-white-75">Days Traveled</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Call to Action Buttons -->
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="/add" class="btn btn-light btn-lg">
+                            <i class="bi bi-plus-circle-fill me-2"></i>
+                            <span th:text="${hasTrips ? 'Add New Trip' : 'Add Your First Trip'}">Add Your First
+                                Trip</span>
+                        </a>
+                        <a th:if="${hasTrips}" href="/trips" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-list me-2"></i>
+                            View All Trips
+                        </a>
+                        <a th:if="${hasEnoughData}" href="/dashboard" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-graph-up me-2"></i>
+                            View Analytics
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <i class="bi bi-airplane-engines hero-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards Section -->
+    <div th:if="${hasTrips}" class="py-5 bg-light">
+        <div class="container">
+            <div class="row text-center mb-4">
+                <div class="col-12">
+                    <h2 class="fw-bold mb-3">Your Travel Overview</h2>
+                    <p class="text-muted">Comprehensive insights into your travel patterns and spending</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Total Spending Card -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card card border-0 shadow-sm h-100">
+                        <div class="card-body text-center p-4">
+                            <div
+                                class="metric-icon bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                                <i class="bi bi-currency-rupee text-success fs-2"></i>
+                            </div>
+                            <h4 class="fw-bold mb-1" th:text="${statistics.formattedTotalSpending}">₹0</h4>
+                            <p class="text-muted mb-0">Total Investment</p>
+                            <small class="text-success" th:if="${statistics.averageCostPerTrip != null}">
+                                Avg: <span th:text="${statistics.formattedAverageCostPerTrip}">₹0</span> per trip
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Destinations Card -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card card border-0 shadow-sm h-100">
+                        <div class="card-body text-center p-4">
+                            <div
+                                class="metric-icon bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                                <i class="bi bi-geo-alt text-info fs-2"></i>
+                            </div>
+                            <h4 class="fw-bold mb-1" th:text="${statistics.uniqueDestinations}">0</h4>
+                            <p class="text-muted mb-0">Unique Destinations</p>
+                            <small class="text-info" th:if="${statistics.topDestination != null}">
+                                Favorite: <span th:text="${statistics.topDestination}">-</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Days Traveled Card -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card card border-0 shadow-sm h-100">
+                        <div class="card-body text-center p-4">
+                            <div
+                                class="metric-icon bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                                <i class="bi bi-calendar-event text-warning fs-2"></i>
+                            </div>
+                            <h4 class="fw-bold mb-1" th:text="${statistics.totalDaysTraveled}">0</h4>
+                            <p class="text-muted mb-0">Days Traveled</p>
+                            <small class="text-warning" th:if="${statistics.averageCostPerDay != null}">
+                                Avg: <span th:text="${statistics.formattedAverageCostPerDay}">₹0</span> per day
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Trips Card -->
+                <div class="col-md-6 col-lg-3">
+                    <div class="stat-card card border-0 shadow-sm h-100">
+                        <div class="card-body text-center p-4">
+                            <div
+                                class="metric-icon bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3">
+                                <i class="bi bi-airplane-engines text-primary fs-2"></i>
+                            </div>
+                            <h4 class="fw-bold mb-1" th:text="${statistics.totalTrips}">0</h4>
+                            <p class="text-muted mb-0">Total Journeys</p>
+                            <small class="text-primary">
+                                Your travel adventures
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Trips Section -->
+    <div th:if="${hasTrips and recentTrips != null and !recentTrips.empty}" class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h3 class="fw-bold mb-1">Recent Adventures</h3>
+                            <p class="text-muted mb-0">Your latest travel experiences</p>
+                        </div>
+                        <a href="/trips" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-right me-1"></i>View All Trips
+                        </a>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6 col-lg-4" th:each="trip, iterStat : ${recentTrips}"
+                            th:if="${iterStat.index < 3}">
+                            <div class="trip-card card border-0 shadow-sm h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <h5 class="card-title text-primary mb-0" th:text="${trip.destination}">Mumbai
+                                        </h5>
+                                        <span class="badge" th:classappend="${trip.status.badgeClass}"
+                                            th:text="${trip.status.displayName}">Active</span>
+                                    </div>
+
+                                    <div class="trip-details mb-3">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="text-muted">Duration:</span>
+                                            <span class="fw-medium" th:text="${trip.durationDescription}">5 days</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="text-muted">Total Cost:</span>
+                                            <span class="fw-bold text-success"
+                                                th:text="${trip.formattedCost}">₹25,000</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <span class="text-muted">Per Day:</span>
+                                            <span class="text-info" th:text="${trip.formattedCostPerDay}">₹5,000</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="trip-dates text-center mb-3">
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar-event me-1"></i>
+                                            <span
+                                                th:text="${#temporals.format(trip.startDate, 'dd/MM/yyyy')}">15/01/2024</span>
+                                            to
+                                            <span
+                                                th:text="${#temporals.format(trip.endDate, 'dd/MM/yyyy')}">20/01/2024</span>
+                                        </small>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <a th:href="@{/edit/{id}(id=${trip.id})}"
+                                            class="btn btn-sm btn-outline-primary flex-fill">
+                                            <i class="bi bi-pencil me-1"></i>Edit
+                                        </a>
+                                        <a th:href="@{/delete/{id}(id=${trip.id})}"
+                                            class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Delete this trip?')">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div th:unless="${hasTrips}" class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-suitcase-lg empty-state-icon mb-4"></i>
+                    <h3 class="fw-bold mb-3">Ready for Your First Adventure?</h3>
+                    <p class="text-muted mb-4 lead">Start your travel journey by adding your first trip. Track expenses,
+                        analyze patterns, and make every journey memorable!</p>
+
+                    <div class="row justify-content-center mb-4">
+                        <div class="col-md-8 col-lg-6">
+                            <div class="row g-3 text-start">
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <span>Track travel expenses in ₹</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <span>Analyze spending patterns</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <span>Discover travel insights</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        <span>Plan future adventures</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="/add" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus-circle-fill me-2"></i>
+                        Add Your First Trip
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="py-5 bg-light">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-12">
+                    <h2 class="fw-bold mb-3">Why Choose TripEase?</h2>
+                    <p class="text-muted">Everything you need to manage your travel experiences</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                            style="width: 80px; height: 80px;">
+                            <i class="bi bi-currency-rupee text-primary fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Indian Currency Support</h5>
+                        <p class="text-muted">Native ₹ support with lakhs and crores formatting for easy understanding
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                            style="width: 80px; height: 80px;">
+                            <i class="bi bi-graph-up text-success fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Smart Analytics</h5>
+                        <p class="text-muted">Get insights into your travel patterns, spending habits, and destination
+                            preferences</p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                            style="width: 80px; height: 80px;">
+                            <i class="bi bi-phone text-info fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Mobile Friendly</h5>
+                        <p class="text-muted">Responsive design that works perfectly on all devices, from mobile to
+                            desktop</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-airplane-engines me-2 fs-4"></i>
+                        <div>
+                            <h5 class="mb-0">TripEase</h5>
+                            <small class="text-white-50">Your Travel Management System</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <p class="mb-0 text-white-50">&copy; 2025 TripEase. Built with Spring Boot & Bootstrap</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>

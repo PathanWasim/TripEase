@@ -185,4 +185,90 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
      */
     @Query("SELECT t FROM Trip t WHERE t.endDate < :currentDate ORDER BY t.endDate DESC")
     List<Trip> findPastTrips(@Param("currentDate") LocalDate currentDate);
+
+    // Enhanced analytics queries for dynamic statistics
+
+    /**
+     * Calculate total days traveled across all trips
+     * @return total number of days traveled
+     */
+    @Query(value = "SELECT SUM(DATEDIFF('DAY', start_date, end_date) + 1) FROM trips", nativeQuery = true)
+    Long getTotalDaysTraveled();
+
+    /**
+     * Count unique destinations visited
+     * @return number of unique destinations
+     */
+    @Query("SELECT COUNT(DISTINCT t.destination) FROM Trip t")
+    Integer getUniqueDestinationsCount();
+
+    /**
+     * Get destination statistics (destination, visit count, total spending)
+     * @return list of object arrays containing [destination, visit_count, total_spending]
+     */
+    @Query("SELECT t.destination, COUNT(t), SUM(t.cost) FROM Trip t GROUP BY t.destination ORDER BY COUNT(t) DESC")
+    List<Object[]> getDestinationStatistics();
+
+    /**
+     * Get monthly spending trends (month, year, total spending, trip count)
+     * @return list of object arrays containing [month, year, total_spending, trip_count]
+     */
+    @Query("SELECT MONTH(t.startDate), YEAR(t.startDate), SUM(t.cost), COUNT(t) FROM Trip t GROUP BY YEAR(t.startDate), MONTH(t.startDate) ORDER BY YEAR(t.startDate), MONTH(t.startDate)")
+    List<Object[]> getMonthlySpending();
+
+    /**
+     * Find recent trips for landing page display
+     * @param pageable pagination information
+     * @return list of recent trips ordered by creation date
+     */
+    @Query("SELECT t FROM Trip t ORDER BY t.createdAt DESC")
+    List<Trip> findRecentTrips(Pageable pageable);
+
+    /**
+     * Get top destinations by total spending
+     * @return list of object arrays containing [destination, total_spending, visit_count]
+     */
+    @Query("SELECT t.destination, SUM(t.cost), COUNT(t) FROM Trip t GROUP BY t.destination ORDER BY SUM(t.cost) DESC")
+    List<Object[]> getTopDestinationsBySpending();
+
+    /**
+     * Get average cost per day across all trips
+     * @return average cost per day
+     */
+    @Query(value = "SELECT AVG(cost / (DATEDIFF('DAY', start_date, end_date) + 1)) FROM trips", nativeQuery = true)
+    BigDecimal getAverageCostPerDay();
+
+    /**
+     * Find the most visited destination
+     * @return object array containing [destination, visit_count]
+     */
+    @Query("SELECT t.destination, COUNT(t) FROM Trip t GROUP BY t.destination ORDER BY COUNT(t) DESC LIMIT 1")
+    Object[] getMostVisitedDestination();
+
+    /**
+     * Get spending by year
+     * @return list of object arrays containing [year, total_spending, trip_count]
+     */
+    @Query("SELECT YEAR(t.startDate), SUM(t.cost), COUNT(t) FROM Trip t GROUP BY YEAR(t.startDate) ORDER BY YEAR(t.startDate)")
+    List<Object[]> getYearlySpending();
+
+    /**
+     * Get trips within a specific cost range
+     * @param minCost minimum cost
+     * @param maxCost maximum cost
+     * @return list of trips within the cost range
+     */
+    @Query("SELECT t FROM Trip t WHERE t.cost BETWEEN :minCost AND :maxCost ORDER BY t.cost")
+    List<Trip> findTripsByCostRange(@Param("minCost") BigDecimal minCost, @Param("maxCost") BigDecimal maxCost);
+
+    /**
+     * Get cost distribution statistics
+     * @return list of object arrays containing cost range statistics
+     */
+    @Query("SELECT " +
+           "SUM(CASE WHEN t.cost < 10000 THEN 1 ELSE 0 END) as budget, " +
+           "SUM(CASE WHEN t.cost BETWEEN 10000 AND 50000 THEN 1 ELSE 0 END) as moderate, " +
+           "SUM(CASE WHEN t.cost > 50000 THEN 1 ELSE 0 END) as premium " +
+           "FROM Trip t")
+    Object[] getCostDistribution();
 }

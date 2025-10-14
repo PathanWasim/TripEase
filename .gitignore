@@ -66,10 +66,10 @@ Thumbs.db
 logs/
 *.log
 
-# H2 Database files
-*.db
-*.trace.db
-*.lock.db
+# H2 Database files (keep main DB, ignore temp files)
+data/*.trace.db
+data/*.lock.db
+*.tmp
 
 # Kiro folder - exclude from version control
 .kiro/

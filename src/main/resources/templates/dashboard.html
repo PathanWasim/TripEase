@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Dashboard - TripEase</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <style>
+        .dashboard-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 10px var(--shadow-color);
+            background: var(--white);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow-hover);
+        }
+
+        .metric-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .chart-container {
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--lighter-color);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-airplane-engines me-2"></i>
+                TripEase
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="bi bi-house-door me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/trips">
+                            <i class="bi bi-list me-1"></i>All Trips
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/add">
+                            <i class="bi bi-plus-circle me-1"></i>Add Trip
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/dashboard">
+                            <i class="bi bi-graph-up me-1"></i>Dashboard
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="fw-bold text-dark mb-1">
+                            <i class="bi bi-graph-up text-primary me-2"></i>
+                            Travel Dashboard
+                        </h2>
+                        <p class="text-muted mb-0">Comprehensive insights into your travel patterns and spending</p>
+                    </div>
+                    <a href="/add" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Add Trip
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="row g-4 mb-5" th:if="${statistics.hasTrips}">
+            <div class="col-xl-3 col-md-6">
+                <div class="dashboard-card card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div
+                                class="metric-icon bg-primary bg-opacity-10 d-flex align-items-center justify-content-center me-3">
+                                <i class="bi bi-airplane-engines text-primary fs-3"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <p class="metric-value text-dark" th:text="${statistics.totalTrips}">24</p>
+                                <p class="metric-label">Total Journeys</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="dashboard-card card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div
+                                class="metric-icon bg-success bg-opacity-10 d-flex align-items-center justify-content-center me-3">
+                                <i class="bi bi-currency-rupee text-success fs-3"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <p class="metric-value text-dark" th:text="${statistics.formattedTotalSpending}">₹2.4L
+                                </p>
+                                <p class="metric-label">Total Investment</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="dashboard-card card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div
+                                class="metric-icon bg-info bg-opacity-10 d-flex align-items-center justify-content-center me-3">
+                                <i class="bi bi-geo-alt text-info fs-3"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <p class="metric-value text-dark" th:text="${statistics.uniqueDestinations}">15</p>
+                                <p class="metric-label">Destinations</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="dashboard-card card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div
+                                class="metric-icon bg-warning bg-opacity-10 d-flex align-items-center justify-content-center me-3">
+                                <i class="bi bi-calendar-event text-warning fs-3"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <p class="metric-value text-dark" th:text="${statistics.totalDaysTraveled}">45</p>
+                                <p class="metric-label">Days Traveled</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Analytics -->
+        <div class="row g-4 mb-5" th:if="${statistics.hasTrips}">
+            <!-- Monthly Spending Trends -->
+            <div class="col-lg-8">
+                <div class="dashboard-card card h-100">
+                    <div class="card-header bg-white border-0 pb-0">
+                        <h5 class="card-title text-dark mb-0">
+                            <i class="bi bi-graph-up me-2"></i>Monthly Spending Trends
+                        </h5>
+                        <p class="text-muted small mb-0">Your travel spending patterns over time</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <div class="text-center">
+                                <i class="bi bi-bar-chart text-muted" style="font-size: 3rem;"></i>
+                                <p class="text-muted mt-2">Chart visualization coming soon</p>
+                                <div class="row g-2" th:if="${monthlyTrends != null}">
+                                    <div class="col-auto" th:each="trend : ${monthlyTrends}">
+                                        <div class="badge bg-primary">
+                                            <span th:text="${trend.monthYear}">Jan 2024</span>:
+                                            <span th:text="${trend.formattedSpending}">₹25,000</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Destinations -->
+            <div class="col-lg-4">
+                <div class="dashboard-card card h-100">
+                    <div class="card-header bg-white border-0 pb-0">
+                        <h5 class="card-title text-dark mb-0">
+                            <i class="bi bi-geo-alt me-2"></i>Top Destinations
+                        </h5>
+                        <p class="text-muted small mb-0">Your favorite travel spots</p>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${destinationInsights != null and !destinationInsights.empty}">
+                            <div class="mb-3" th:each="destination, iterStat : ${destinationInsights}"
+                                th:if="${iterStat.index < 5}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1 text-dark" th:text="${destination.destination}">Mumbai</h6>
+                                        <small class="text-muted" th:text="${destination.visitCount + ' visits'}">3
+                                            visits</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="fw-bold text-success" th:text="${destination.formattedSpending}">
+                                            ₹45,000</div>
+                                        <small class="text-muted"
+                                            th:text="${#numbers.formatDecimal(destination.spendingPercentage, 1, 1) + '%'}">25.5%</small>
+                                    </div>
+                                </div>
+                                <div class="progress mt-2" style="height: 4px;">
+                                    <div class="progress-bar bg-primary"
+                                        th:style="'width: ' + ${destination.spendingPercentage} + '%'"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${destinationInsights == null or destinationInsights.empty}"
+                            class="text-center py-4">
+                            <i class="bi bi-geo text-muted" style="font-size: 2rem;"></i>
+                            <p class="text-muted mt-2 mb-0">No destination data yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Insights -->
+        <div class="row g-4 mb-5" th:if="${statistics.hasTrips}">
+            <!-- Cost Distribution -->
+            <div class="col-md-6">
+                <div class="dashboard-card card h-100">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="card-title text-dark mb-0">
+                            <i class="bi bi-pie-chart me-2"></i>Trip Categories
+                        </h5>
+                        <p class="text-muted small mb-0">Distribution by spending range</p>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${costDistribution != null}">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-dark">Budget Trips (&lt; ₹10,000)</span>
+                                    <span class="badge bg-success" th:text="${costDistribution.budget}">5</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" style="width: 40%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-dark">Moderate Trips (₹10K - ₹50K)</span>
+                                    <span class="badge bg-warning" th:text="${costDistribution.moderate}">8</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-warning" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="text-dark">Premium Trips (&gt; ₹50,000)</span>
+                                    <span class="badge bg-danger" th:text="${costDistribution.premium}">3</span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-danger" style="width: 30%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="col-md-6">
+                <div class="dashboard-card card h-100">
+                    <div class="card-header bg-white border-0">
+                        <h5 class="card-title text-dark mb-0">
+                            <i class="bi bi-speedometer2 me-2"></i>Quick Stats
+                        </h5>
+                        <p class="text-muted small mb-0">Key travel metrics</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <div class="h4 text-primary mb-1"
+                                        th:text="${statistics.formattedAverageCostPerTrip}">₹15,000</div>
+                                    <small class="text-muted">Avg per Trip</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <div class="h4 text-success mb-1"
+                                        th:text="${statistics.formattedAverageCostPerDay}">₹3,000</div>
+                                    <small class="text-muted">Avg per Day</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <div class="h4 text-info mb-1" th:text="${statistics.topDestination ?: 'N/A'}">
+                                        Mumbai</div>
+                                    <small class="text-muted">Top Destination</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <div class="h4 text-warning mb-1"
+                                        th:text="${statistics.totalDaysTraveled > 0 ? (statistics.totalTrips / statistics.totalDaysTraveled * 100) + '%' : '0%'}">
+                                        75%</div>
+                                    <small class="text-muted">Travel Efficiency</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:unless="${statistics.hasTrips}" class="row">
+            <div class="col-12">
+                <div class="dashboard-card card">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-graph-up text-muted" style="font-size: 4rem;"></i>
+                        <h3 class="mt-4 mb-3 text-dark">No Travel Data Yet</h3>
+                        <p class="text-muted mb-4 lead">Start adding your trips to see comprehensive analytics and
+                            insights about your travel patterns.</p>
+                        <a href="/add" class="btn btn-primary btn-lg">
+                            <i class="bi bi-plus-circle-fill me-2"></i>
+                            Add Your First Trip
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-top py-4 mt-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-airplane-engines text-primary me-2 fs-4"></i>
+                        <div>
+                            <h5 class="mb-0 text-dark">TripEase</h5>
+                            <small class="text-muted">Your Travel Management System</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <p class="mb-0 text-muted">&copy; 2025 TripEase. Built with Spring Boot & Bootstrap</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>

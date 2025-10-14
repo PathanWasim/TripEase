@@ -2,9 +2,12 @@ package com.example.travel.controller;
 
 import com.example.travel.dto.TripSearchCriteria;
 import com.example.travel.dto.TripStatistics;
+import com.example.travel.dto.TravelStatistics;
 import com.example.travel.exception.TripNotFoundException;
 import com.example.travel.model.Trip;
 import com.example.travel.service.ExportService;
+import com.example.travel.service.IndianCurrencyService;
+import com.example.travel.service.TravelStatisticsService;
 import com.example.travel.service.TripServiceInterface;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -44,17 +47,64 @@ public class TripController {
 
     private final TripServiceInterface tripService;
     private final ExportService exportService;
+    private final TravelStatisticsService statisticsService;
+    private final IndianCurrencyService currencyService;
 
     @Autowired
-    public TripController(TripServiceInterface tripService, ExportService exportService) {
+    public TripController(TripServiceInterface tripService, ExportService exportService,
+                         TravelStatisticsService statisticsService, IndianCurrencyService currencyService) {
         this.tripService = tripService;
         this.exportService = exportService;
+        this.statisticsService = statisticsService;
+        this.currencyService = currencyService;
     }
 
     /**
-     * Display the home page with all trips (with pagination and sorting)
+     * Display the professional landing page with dynamic statistics
      */
     @GetMapping("/")
+    public String home(Model model) {
+        logger.debug("Displaying professional landing page with dynamic statistics");
+        
+        try {
+            // Get comprehensive travel statistics
+            TravelStatistics stats = statisticsService.calculateStatistics();
+            
+            // Add statistics to model
+            model.addAttribute("statistics", stats);
+            model.addAttribute("hasTrips", stats.hasTrips());
+            model.addAttribute("hasEnoughData", stats.hasEnoughDataForAnalytics());
+            
+            // Add recent trips for display
+            if (stats.getRecentTrips() != null && !stats.getRecentTrips().isEmpty()) {
+                // Format currency for each trip
+                for (Trip trip : stats.getRecentTrips()) {
+                    trip.setFormattedCost(currencyService.formatCurrency(trip.getCost()));
+                    trip.setFormattedCostPerDay(currencyService.formatCurrency(trip.getCostPerDay()));
+                }
+                model.addAttribute("recentTrips", stats.getRecentTrips());
+            }
+            
+            // Add page metadata
+            model.addAttribute("pageTitle", "TripEase - Your Travel Companion");
+            model.addAttribute("showHero", true);
+            
+            logger.info("Landing page loaded with {} trips and {} destinations", 
+                       stats.getTotalTrips(), stats.getUniqueDestinations());
+            
+            return "index";
+            
+        } catch (Exception e) {
+            logger.error("Error loading landing page", e);
+            model.addAttribute("errorMessage", "Unable to load travel statistics. Please try again.");
+            return "index";
+        }
+    }
+    
+    /**
+     * Display all trips with pagination and sorting
+     */
+    @GetMapping("/trips")
     public String listTrips(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -77,6 +127,12 @@ public class TripController {
             // Get trips with pagination
             Page<Trip> tripsPage = tripService.getAllTrips(pageable);
             
+            // Format currency for each trip
+            for (Trip trip : tripsPage.getContent()) {
+                trip.setFormattedCost(currencyService.formatCurrency(trip.getCost()));
+                trip.setFormattedCostPerDay(currencyService.formatCurrency(trip.getCostPerDay()));
+            }
+            
             // Add attributes to model
             model.addAttribute("tripsPage", tripsPage);
             model.addAttribute("trips", tripsPage.getContent());
@@ -87,7 +143,7 @@ public class TripController {
             model.addAttribute("reverseSortDir", sortDir.equals("asc") ? "desc" : "asc");
             
             // Page metadata
-            model.addAttribute("pageTitle", "Your Trips");
+            model.addAttribute("pageTitle", "All Trips");
             model.addAttribute("showPageHeader", true);
             
             // Check if there are no trips
@@ -96,6 +152,8 @@ public class TripController {
             }
             
             logger.info("Successfully loaded {} trips for page {}", tripsPage.getNumberOfElements(), page);
+            
+            return "trips/list";
             
         } catch (Exception e) {
             logger.error("Error loading trips list", e);
@@ -291,43 +349,7 @@ public class TripController {
         return REDIRECT_HOME;
     }
 
-    /**
-     * Display the dashboard with statistics
-     */
-    @GetMapping("/dashboard")
-    public String showDashboard(Model model) {
-        logger.debug("Displaying dashboard");
 
-        try {
-            TripStatistics statistics = tripService.getStatistics();
-            
-            model.addAttribute("statistics", statistics);
-            model.addAttribute("pageTitle", "Travel Dashboard");
-            model.addAttribute("showPageHeader", true);
-            
-            // Add recent trips
-            List<Trip> recentTrips = tripService.getAllTrips(PageRequest.of(0, 5, 
-                Sort.by(Sort.Direction.DESC, "createdAt"))).getContent();
-            model.addAttribute("recentTrips", recentTrips);
-            
-            // Add upcoming trips
-            List<Trip> upcomingTrips = tripService.getUpcomingTrips();
-            model.addAttribute("upcomingTrips", upcomingTrips);
-            
-            // Add active trips
-            List<Trip> activeTrips = tripService.getActiveTrips();
-            model.addAttribute("activeTrips", activeTrips);
-            
-            logger.info("Dashboard loaded successfully");
-            
-        } catch (Exception e) {
-            logger.error("Error loading dashboard", e);
-            model.addAttribute("errorMessage", "Error loading dashboard data.");
-            model.addAttribute("statistics", new TripStatistics());
-        }
-
-        return "trips/dashboard";
-    }
 
     /**
      * Display export options page
@@ -430,5 +452,83 @@ public class TripController {
         logger.error("Unexpected error in TripController", e);
         redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred. Please try again.");
         return REDIRECT_HOME;
+    }
+
+    /**
+     * Display the enhanced dashboard with comprehensive analytics
+     */
+    @GetMapping("/dashboard")
+    public String dashboard(Model model) {
+        logger.debug("Displaying enhanced dashboard with analytics");
+        
+        try {
+            // Get comprehensive travel statistics
+            TravelStatistics stats = statisticsService.calculateStatistics();
+            
+            // Add statistics to model
+            model.addAttribute("statistics", stats);
+            model.addAttribute("hasTrips", stats.hasTrips());
+            model.addAttribute("hasEnoughData", stats.hasEnoughDataForAnalytics());
+            
+            // Get monthly spending trends for charts
+            model.addAttribute("monthlyTrends", statisticsService.getMonthlySpendingTrends());
+            
+            // Get destination insights
+            model.addAttribute("destinationInsights", statisticsService.getTopDestinations());
+            
+            // Get cost distribution
+            model.addAttribute("costDistribution", statisticsService.getCostDistribution());
+            
+            // Add page metadata
+            model.addAttribute("pageTitle", "Travel Dashboard");
+            model.addAttribute("showPageHeader", true);
+            
+            logger.info("Dashboard loaded with {} trips and {} destinations", 
+                       stats.getTotalTrips(), stats.getUniqueDestinations());
+            
+            return "dashboard";
+            
+        } catch (Exception e) {
+            logger.error("Error loading dashboard", e);
+            model.addAttribute("errorMessage", "Unable to load dashboard data. Please try again.");
+            model.addAttribute("pageTitle", "Travel Dashboard");
+            return "dashboard";
+        }
+    }
+
+    /**
+     * Display travel insights and recommendations
+     */
+    @GetMapping("/insights")
+    public String insights(Model model) {
+        logger.debug("Displaying travel insights and recommendations");
+        
+        try {
+            // Get comprehensive travel statistics
+            TravelStatistics stats = statisticsService.calculateStatistics();
+            
+            if (!stats.hasEnoughDataForAnalytics()) {
+                model.addAttribute("insufficientData", true);
+                model.addAttribute("totalTrips", stats.getTotalTrips());
+            } else {
+                // Get detailed insights
+                model.addAttribute("statistics", stats);
+                model.addAttribute("monthlyTrends", statisticsService.getMonthlySpendingTrends());
+                model.addAttribute("destinationInsights", statisticsService.getTopDestinations());
+                model.addAttribute("costDistribution", statisticsService.getCostDistribution());
+            }
+            
+            // Add page metadata
+            model.addAttribute("pageTitle", "Travel Insights");
+            model.addAttribute("showPageHeader", true);
+            
+            return "insights";
+            
+        } catch (Exception e) {
+            logger.error("Error loading insights", e);
+            model.addAttribute("errorMessage", "Unable to load insights. Please try again.");
+            model.addAttribute("pageTitle", "Travel Insights");
+            return "insights";
+        }
     }
 }

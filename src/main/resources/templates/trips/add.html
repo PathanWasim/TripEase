@@ -1,92 +1,363 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout/main :: layout(~{::content})">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add New Trip - TripEase</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+    <style>
+        .form-card {
+            border: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+        }
+
+        .form-floating>.form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+        }
+
+        .form-floating>.form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+
+        .currency-input {
+            position: relative;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .currency-input .form-control {
+            padding-left: 35px;
+        }
+
+        .tips-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+        }
+    </style>
 </head>
 
-<body>
-    <div th:fragment="content">
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-airplane-engines me-2"></i>
+                TripEase
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="bi bi-house-door me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/trips">
+                            <i class="bi bi-list me-1"></i>All Trips
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/add">
+                            <i class="bi bi-plus-circle me-1"></i>Add Trip
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="bi bi-graph-up me-1"></i>Dashboard
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
         <!-- Page Header -->
         <div class="row mb-4">
-            <div class="col">
+            <div class="col-12">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none">Home</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Add Trip</li>
+                        <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none text-primary">Home</a>
+                        </li>
+                        <li class="breadcrumb-item active text-muted" aria-current="page">Add Trip</li>
                     </ol>
                 </nav>
-                <h2 class="text-primary mb-1">
-                    <i class="bi bi-plus-circle-fill me-2"></i>
+                <h2 class="fw-bold text-dark mb-1">
+                    <i class="bi bi-plus-circle-fill text-primary me-2"></i>
                     Add New Trip
                 </h2>
                 <p class="text-muted">Plan your next adventure by adding trip details</p>
             </div>
         </div>
 
-        <!-- Add Trip Form -->
-        <div class="row justify-content-center">
+        <div class="row">
+            <!-- Main Form -->
             <div class="col-lg-8">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="card-title mb-0">
-                            <i class="bi bi-suitcase-lg me-2"></i>
+                <div class="form-card card">
+                    <div class="card-header bg-white border-0 pb-0">
+                        <h5 class="card-title text-dark mb-0">
+                            <i class="bi bi-suitcase-lg text-primary me-2"></i>
                             Trip Information
                         </h5>
+                        <p class="text-muted small mb-0">Fill in the details for your upcoming journey</p>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body pt-3">
+                        <!-- Error Messages -->
+                        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show"
+                            role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <span th:text="${errorMessage}">Error message</span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+
                         <form th:action="@{/save}" th:object="${trip}" method="post" class="needs-validation"
                             novalidate>
-                            <!-- Trip Form Fields -->
-                            <div th:replace="fragments/forms :: trip-form-fields(${trip}, false)"></div>
+                            <div class="row g-4">
+                                <!-- Destination -->
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" th:field="*{destination}"
+                                            id="destination" placeholder="Enter destination" required>
+                                        <label for="destination" class="text-muted">
+                                            <i class="bi bi-geo-alt me-1"></i>Destination
+                                        </label>
+                                        <div class="invalid-feedback">
+                                            Please provide a valid destination.
+                                        </div>
+                                        <div th:if="${#fields.hasErrors('destination')}" class="text-danger small mt-1">
+                                            <span th:errors="*{destination}">Destination error</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        Be specific (e.g., "Goa, India" or "Paris, France")
+                                    </div>
+                                </div>
+
+                                <!-- Start Date -->
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="date" class="form-control" th:field="*{startDate}" id="startDate"
+                                            required>
+                                        <label for="startDate" class="text-muted">
+                                            <i class="bi bi-calendar-event me-1"></i>Start Date
+                                        </label>
+                                        <div class="invalid-feedback">
+                                            Please select a start date.
+                                        </div>
+                                        <div th:if="${#fields.hasErrors('startDate')}" class="text-danger small mt-1">
+                                            <span th:errors="*{startDate}">Start date error</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- End Date -->
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="date" class="form-control" th:field="*{endDate}" id="endDate"
+                                            required>
+                                        <label for="endDate" class="text-muted">
+                                            <i class="bi bi-calendar-check me-1"></i>End Date
+                                        </label>
+                                        <div class="invalid-feedback">
+                                            Please select an end date.
+                                        </div>
+                                        <div th:if="${#fields.hasErrors('endDate')}" class="text-danger small mt-1">
+                                            <span th:errors="*{endDate}">End date error</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Cost -->
+                                <div class="col-12">
+                                    <div class="form-floating currency-input">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" class="form-control" th:field="*{cost}" id="cost"
+                                            placeholder="0.00" step="0.01" min="1" required>
+                                        <label for="cost" class="text-muted">
+                                            <i class="bi bi-currency-rupee me-1"></i>Trip Cost in Indian Rupees (₹)
+                                        </label>
+                                        <div class="invalid-feedback">
+                                            Please enter a valid cost amount.
+                                        </div>
+                                        <div th:if="${#fields.hasErrors('cost')}" class="text-danger small mt-1">
+                                            <span th:errors="*{cost}">Cost error</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        Include all expenses: flights, accommodation, food, activities, etc.
+                                    </div>
+                                </div>
+                            </div>
 
                             <!-- Form Actions -->
-                            <div class="d-flex justify-content-between mt-4">
-                                <a th:href="@{/}" class="btn btn-outline-secondary">
-                                    <i class="bi bi-arrow-left me-1"></i>
+                            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                                <a th:href="@{/}" class="btn btn-outline-secondary btn-lg">
+                                    <i class="bi bi-arrow-left me-2"></i>
                                     Cancel
                                 </a>
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                <button type="submit" class="btn btn-primary btn-lg px-4">
+                                    <i class="bi bi-check-circle-fill me-2"></i>
                                     Save Trip
                                 </button>
                             </div>
                         </form>
                     </div>
                 </div>
+            </div>
 
-                <!-- Tips Card -->
-                <div class="card mt-4">
-                    <div class="card-header">
-                        <h6 class="card-title mb-0">
-                            <i class="bi bi-lightbulb me-2"></i>
-                            Tips for Adding Trips
-                        </h6>
-                    </div>
-                    <div class="card-body">
+            <!-- Tips Sidebar -->
+            <div class="col-lg-4">
+                <div class="tips-card card">
+                    <div class="card-body p-4">
+                        <h5 class="card-title text-white mb-3">
+                            <i class="bi bi-lightbulb-fill me-2"></i>
+                            Pro Tips
+                        </h5>
                         <ul class="list-unstyled mb-0">
-                            <li class="mb-2">
-                                <i class="bi bi-check-circle text-success me-2"></i>
-                                Be specific with destinations (e.g., "Paris, France" instead of just "Paris")
+                            <li class="mb-3 d-flex">
+                                <i class="bi bi-check-circle-fill me-3 mt-1 text-white-75"></i>
+                                <div>
+                                    <strong class="text-white">Be Specific</strong>
+                                    <p class="text-white-75 small mb-0">Use full destination names like "Goa, India" for
+                                        better tracking</p>
+                                </div>
                             </li>
-                            <li class="mb-2">
-                                <i class="bi bi-check-circle text-success me-2"></i>
-                                Include all trip-related costs for accurate budgeting
+                            <li class="mb-3 d-flex">
+                                <i class="bi bi-check-circle-fill me-3 mt-1 text-white-75"></i>
+                                <div>
+                                    <strong class="text-white">Include All Costs</strong>
+                                    <p class="text-white-75 small mb-0">Add flights, hotels, food, activities for
+                                        accurate budgeting</p>
+                                </div>
                             </li>
-                            <li class="mb-2">
-                                <i class="bi bi-check-circle text-success me-2"></i>
-                                Double-check your dates to avoid scheduling conflicts
+                            <li class="mb-3 d-flex">
+                                <i class="bi bi-check-circle-fill me-3 mt-1 text-white-75"></i>
+                                <div>
+                                    <strong class="text-white">Check Dates</strong>
+                                    <p class="text-white-75 small mb-0">Verify dates to avoid scheduling conflicts</p>
+                                </div>
                             </li>
-                            <li class="mb-0">
-                                <i class="bi bi-check-circle text-success me-2"></i>
-                                You can always edit trip details later if plans change
+                            <li class="d-flex">
+                                <i class="bi bi-check-circle-fill me-3 mt-1 text-white-75"></i>
+                                <div>
+                                    <strong class="text-white">Edit Anytime</strong>
+                                    <p class="text-white-75 small mb-0">You can always update trip details later</p>
+                                </div>
                             </li>
                         </ul>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h6 class="card-title text-dark">
+                            <i class="bi bi-graph-up text-primary me-2"></i>
+                            Your Travel Stats
+                        </h6>
+                        <div class="row g-2 text-center">
+                            <div class="col-6">
+                                <div class="bg-light p-2 rounded">
+                                    <div class="h6 text-primary mb-0">0</div>
+                                    <small class="text-muted">Total Trips</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="bg-light p-2 rounded">
+                                    <div class="h6 text-success mb-0">₹0</div>
+                                    <small class="text-muted">Total Spent</small>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-top py-4 mt-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-airplane-engines text-primary me-2 fs-4"></i>
+                        <div>
+                            <h5 class="mb-0 text-dark">TripEase</h5>
+                            <small class="text-muted">Your Travel Management System</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <p class="mb-0 text-muted">&copy; 2025 TripEase. Built with Spring Boot & Bootstrap</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+
+    <!-- Form Validation Script -->
+    <script>
+        // Bootstrap form validation
+        (function () {
+            'use strict';
+            window.addEventListener('load', function () {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+
+        // Date validation
+        document.getElementById('startDate').addEventListener('change', function () {
+            const startDate = this.value;
+            const endDateInput = document.getElementById('endDate');
+            endDateInput.min = startDate;
+
+            if (endDateInput.value && endDateInput.value < startDate) {
+                endDateInput.value = startDate;
+            }
+        });
+
+        // Currency formatting
+        document.getElementById('cost').addEventListener('input', function () {
+            let value = this.value;
+            if (value && !isNaN(value)) {
+                // Add thousand separators for better readability
+                this.setAttribute('title', '₹' + parseFloat(value).toLocaleString('en-IN'));
+            }
+        });
+    </script>
 </body>
 
 </html>
