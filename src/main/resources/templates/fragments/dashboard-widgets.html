@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Quick Actions Widget -->
+<div th:fragment="quick-actions">
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-lightning-fill me-2"></i>
+                Quick Actions
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="d-grid gap-2">
+                <a th:href="@{/add}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle-fill me-2"></i>
+                    Add New Trip
+                </a>
+                <a th:href="@{/search}" class="btn btn-outline-secondary">
+                    <i class="bi bi-search me-2"></i>
+                    Search Trips
+                </a>
+                <a th:href="@{/export}" class="btn btn-outline-success">
+                    <i class="bi bi-download me-2"></i>
+                    Export Data
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Travel Insights Widget -->
+<div th:fragment="travel-insights (statistics)">
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-lightbulb-fill me-2"></i>
+                Travel Insights
+            </h5>
+        </div>
+        <div class="card-body">
+            <div th:if="${statistics.hasData()}">
+                <div class="mb-3">
+                    <small class="text-muted">Most Expensive Destination</small>
+                    <div class="fw-bold text-primary" th:text="${statistics.mostExpensiveDestination ?: 'N/A'}">
+                        Paris, France
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted">Most Visited Destination</small>
+                    <div class="fw-bold text-info" th:text="${statistics.mostVisitedDestination ?: 'N/A'}">
+                        Tokyo, Japan
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <small class="text-muted">Highest Single Trip Cost</small>
+                    <div class="fw-bold text-success"
+                        th:text="${statistics.highestTripCost != null ? '$' + #numbers.formatDecimal(statistics.highestTripCost, 1, 2) : 'N/A'}">
+                        $2,500.00
+                    </div>
+                </div>
+                <div class="mb-0">
+                    <small class="text-muted">Lowest Single Trip Cost</small>
+                    <div class="fw-bold text-warning"
+                        th:text="${statistics.lowestTripCost != null ? '$' + #numbers.formatDecimal(statistics.lowestTripCost, 1, 2) : 'N/A'}">
+                        $150.00
+                    </div>
+                </div>
+            </div>
+            <div th:unless="${statistics.hasData()}" class="text-center text-muted py-3">
+                <i class="bi bi-lightbulb" style="font-size: 2rem; opacity: 0.3;"></i>
+                <p class="mt-2 mb-0">No insights available yet</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Travel Calendar Widget -->
+<div th:fragment="travel-calendar (upcomingTrips, activeTrips)">
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-calendar-week me-2"></i>
+                Travel Calendar
+            </h5>
+        </div>
+        <div class="card-body">
+            <!-- Active Trips -->
+            <div th:if="${activeTrips != null and !activeTrips.empty}" class="mb-3">
+                <h6 class="text-success">
+                    <i class="bi bi-play-circle-fill me-1"></i>
+                    Currently Traveling
+                </h6>
+                <div th:each="trip : ${activeTrips}" class="border-start border-success border-3 ps-3 mb-2">
+                    <div class="fw-bold" th:text="${trip.destination}">London, UK</div>
+                    <small class="text-muted">
+                        Until <span th:text="${#temporals.format(trip.endDate, 'MMM dd, yyyy')}">Feb 17, 2024</span>
+                    </small>
+                </div>
+            </div>
+
+            <!-- Upcoming Trips -->
+            <div th:if="${upcomingTrips != null and !upcomingTrips.empty}">
+                <h6 class="text-primary">
+                    <i class="bi bi-calendar-plus me-1"></i>
+                    Upcoming Trips
+                </h6>
+                <div th:each="trip : ${upcomingTrips}" class="border-start border-primary border-3 ps-3 mb-2">
+                    <div class="fw-bold" th:text="${trip.destination}">Tokyo, Japan</div>
+                    <small class="text-muted">
+                        <span th:text="${#temporals.format(trip.startDate, 'MMM dd, yyyy')}">Mar 15, 2024</span>
+                        (<span
+                            th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), trip.startDate) + ' days'}">45
+                            days</span>)
+                    </small>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${(activeTrips == null or activeTrips.empty) and (upcomingTrips == null or upcomingTrips.empty)}"
+                class="text-center text-muted py-3">
+                <i class="bi bi-calendar-x" style="font-size: 2rem; opacity: 0.3;"></i>
+                <p class="mt-2 mb-0">No upcoming travel plans</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Budget Overview Widget -->
+<div th:fragment="budget-overview (statistics)">
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-piggy-bank-fill me-2"></i>
+                Budget Overview
+            </h5>
+        </div>
+        <div class="card-body">
+            <div th:if="${statistics.hasData()}">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <div class="h4 text-success mb-1" th:text="${statistics.formattedTotalCost}">$12,500</div>
+                            <small class="text-muted">Total Spent</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="h4 text-info mb-1" th:text="${statistics.formattedAverageCost}">$500</div>
+                        <small class="text-muted">Avg per Trip</small>
+                    </div>
+                </div>
+
+                <!-- Budget Progress Bar (Example) -->
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <small class="text-muted">Annual Budget Usage</small>
+                        <small class="text-muted">75%</small>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 75%" aria-valuenow="75"
+                            aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <small class="text-muted">$3,750 remaining of $15,000 budget</small>
+                </div>
+            </div>
+            <div th:unless="${statistics.hasData()}" class="text-center text-muted py-3">
+                <i class="bi bi-piggy-bank" style="font-size: 2rem; opacity: 0.3;"></i>
+                <p class="mt-2 mb-0">No budget data available</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Widget -->
+<div th:fragment="recent-activity (recentTrips)">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-clock-history me-2"></i>
+                Recent Activity
+            </h5>
+            <a th:href="@{/}" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="card-body p-0">
+            <div th:if="${recentTrips != null and !recentTrips.empty}">
+                <div th:each="trip, iterStat : ${recentTrips}" class="p-3"
+                    th:classappend="${!iterStat.last} ? 'border-bottom' : ''">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="fw-bold text-primary mb-1" th:text="${trip.destination}">Paris, France</div>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar-event me-1"></i>
+                                        <span th:text="${#temporals.format(trip.startDate, 'MMM dd')}">Jan 15</span> -
+                                        <span th:text="${#temporals.format(trip.endDate, 'MMM dd')}">Jan 20</span>
+                                    </small>
+                                </div>
+                                <div class="col-sm-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i>
+                                        <span th:text="${trip.tripDurationDays + ' days'}">5 days</span>
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold text-success"
+                                th:text="${'$' + #numbers.formatDecimal(trip.cost, 1, 0)}">$1,500</div>
+                            <small class="text-muted">
+                                Added <span th:text="${#temporals.format(trip.createdAt, 'MMM dd')}">Jan 10</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:unless="${recentTrips != null and !recentTrips.empty}" class="text-center text-muted py-4">
+                <i class="bi bi-suitcase" style="font-size: 2rem; opacity: 0.3;"></i>
+                <p class="mt-2 mb-0">No recent activity</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</html>

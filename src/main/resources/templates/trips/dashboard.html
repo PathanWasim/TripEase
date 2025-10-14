@@ -117,6 +117,24 @@
             </div>
         </div>
 
+        <!-- Enhanced Dashboard Widgets Row -->
+        <div class="row mb-4" th:if="${statistics.hasData()}">
+            <!-- Travel Insights -->
+            <div class="col-lg-4 mb-4">
+                <div th:replace="fragments/dashboard-widgets :: travel-insights(${statistics})"></div>
+            </div>
+
+            <!-- Budget Overview -->
+            <div class="col-lg-4 mb-4">
+                <div th:replace="fragments/dashboard-widgets :: budget-overview(${statistics})"></div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="col-lg-4 mb-4">
+                <div th:replace="fragments/dashboard-widgets :: quick-actions"></div>
+            </div>
+        </div>
+
         <!-- Trip Lists Row -->
         <div class="row mb-4">
             <!-- Recent Trips -->
