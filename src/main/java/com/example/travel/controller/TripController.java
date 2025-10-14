@@ -1,0 +1,370 @@
+package com.example.travel.controller;
+
+import com.example.travel.dto.TripSearchCriteria;
+import com.example.travel.dto.TripStatistics;
+import com.example.travel.exception.TripNotFoundException;
+import com.example.travel.model.Trip;
+import com.example.travel.service.TripServiceInterface;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+/**
+ * Controller for handling Trip-related web requests.
+ * Manages CRUD operations, search functionality, and dashboard views.
+ */
+@Controller
+public class TripController {
+
+    private static final Logger logger = LoggerFactory.getLogger(TripController.class);
+    private static final int DEFAULT_PAGE_SIZE = 10;
+    private static final String REDIRECT_HOME = "redirect:/";
+
+    private final TripServiceInterface tripService;
+
+    @Autowired
+    public TripController(TripServiceInterface tripService) {
+        this.tripService = tripService;
+    }
+
+    /**
+     * Display the home page with all trips (with pagination and sorting)
+     */
+    @GetMapping("/")
+    public String listTrips(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
+            Model model) {
+        
+        logger.debug("Displaying trips list - page: {}, size: {}, sortBy: {}, sortDir: {}", 
+                    page, size, sortBy, sortDir);
+
+        try {
+            // Create sort object
+            Sort.Direction direction = sortDir.equalsIgnoreCase("desc") ? 
+                Sort.Direction.DESC : Sort.Direction.ASC;
+            Sort sort = Sort.by(direction, sortBy);
+            
+            // Create pageable object
+            Pageable pageable = PageRequest.of(page, size, sort);
+            
+            // Get trips with pagination
+            Page<Trip> tripsPage = tripService.getAllTrips(pageable);
+            
+            // Add attributes to model
+            model.addAttribute("tripsPage", tripsPage);
+            model.addAttribute("trips", tripsPage.getContent());
+            model.addAttribute("currentPage", page);
+            model.addAttribute("pageSize", size);
+            model.addAttribute("sortBy", sortBy);
+            model.addAttribute("sortDir", sortDir);
+            model.addAttribute("reverseSortDir", sortDir.equals("asc") ? "desc" : "asc");
+            
+            // Page metadata
+            model.addAttribute("pageTitle", "Your Trips");
+            model.addAttribute("showPageHeader", true);
+            
+            // Check if there are no trips
+            if (tripsPage.getTotalElements() == 0) {
+                model.addAttribute("infoMessage", "No trips found. Add your first trip!");
+            }
+            
+            logger.info("Successfully loaded {} trips for page {}", tripsPage.getNumberOfElements(), page);
+            
+        } catch (Exception e) {
+            logger.error("Error loading trips list", e);
+            model.addAttribute("errorMessage", "Error loading trips. Please try again.");
+            model.addAttribute("trips", List.of());
+        }
+
+        return "trips/list";
+    }
+
+    /**
+     * Display the add trip form
+     */
+    @GetMapping("/add")
+    public String showAddForm(Model model) {
+        logger.debug("Displaying add trip form");
+        
+        model.addAttribute("trip", new Trip());
+        model.addAttribute("pageTitle", "Add New Trip");
+        model.addAttribute("showPageHeader", true);
+        model.addAttribute("isEdit", false);
+        
+        return "trips/add";
+    }
+
+    /**
+     * Handle trip form submission (both add and edit)
+     */
+    @PostMapping("/save")
+    public String saveTrip(
+            @Valid @ModelAttribute Trip trip,
+            BindingResult result,
+            RedirectAttributes redirectAttributes,
+            Model model) {
+        
+        logger.debug("Saving trip: {}", trip);
+
+        // Check for validation errors
+        if (result.hasErrors()) {
+            logger.warn("Validation errors found: {}", result.getAllErrors());
+            
+            model.addAttribute("pageTitle", trip.getId() != null ? "Edit Trip" : "Add New Trip");
+            model.addAttribute("showPageHeader", true);
+            model.addAttribute("isEdit", trip.getId() != null);
+            model.addAttribute("errorMessage", "Please correct the errors below.");
+            
+            return trip.getId() != null ? "trips/edit" : "trips/add";
+        }
+
+        try {
+            Trip savedTrip = tripService.saveTrip(trip);
+            
+            String message = trip.getId() != null ? 
+                "Trip updated successfully!" : "Trip added successfully!";
+            
+            redirectAttributes.addFlashAttribute("successMessage", message);
+            logger.info("Trip saved successfully with ID: {}", savedTrip.getId());
+            
+        } catch (Exception e) {
+            logger.error("Error saving trip", e);
+            
+            model.addAttribute("pageTitle", trip.getId() != null ? "Edit Trip" : "Add New Trip");
+            model.addAttribute("showPageHeader", true);
+            model.addAttribute("isEdit", trip.getId() != null);
+            model.addAttribute("errorMessage", "Error saving trip: " + e.getMessage());
+            
+            return trip.getId() != null ? "trips/edit" : "trips/add";
+        }
+
+        return REDIRECT_HOME;
+    }
+
+    /**
+     * Display the edit trip form
+     */
+    @GetMapping("/edit/{id}")
+    public String showEditForm(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        logger.debug("Displaying edit form for trip ID: {}", id);
+
+        try {
+            Trip trip = tripService.getTripById(id);
+            
+            model.addAttribute("trip", trip);
+            model.addAttribute("pageTitle", "Edit Trip");
+            model.addAttribute("showPageHeader", true);
+            model.addAttribute("isEdit", true);
+            
+            return "trips/edit";
+            
+        } catch (TripNotFoundException e) {
+            logger.warn("Trip not found for edit: {}", id);
+            redirectAttributes.addFlashAttribute("errorMessage", "Trip not found.");
+            return REDIRECT_HOME;
+        } catch (Exception e) {
+            logger.error("Error loading trip for edit", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Error loading trip for editing.");
+            return REDIRECT_HOME;
+        }
+    }
+
+    /**
+     * Handle trip deletion
+     */
+    @PostMapping("/delete/{id}")
+    public String deleteTrip(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        logger.debug("Deleting trip with ID: {}", id);
+
+        try {
+            tripService.deleteTrip(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Trip deleted successfully!");
+            logger.info("Trip deleted successfully with ID: {}", id);
+            
+        } catch (TripNotFoundException e) {
+            logger.warn("Trip not found for deletion: {}", id);
+            redirectAttributes.addFlashAttribute("errorMessage", "Trip not found.");
+        } catch (Exception e) {
+            logger.error("Error deleting trip", e);
+            redirectAttributes.addFlashAttribute("errorMessage", "Error deleting trip. Please try again.");
+        }
+
+        return REDIRECT_HOME;
+    }
+
+    /**
+     * Handle search functionality
+     */
+    @GetMapping("/search")
+    public String searchTrips(
+            @ModelAttribute TripSearchCriteria searchCriteria,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir,
+            Model model) {
+        
+        logger.debug("Searching trips with criteria: {}", searchCriteria);
+
+        try {
+            // Validate search criteria
+            if (!searchCriteria.isDateRangeValid()) {
+                model.addAttribute("errorMessage", "Invalid date range. Start date must be before end date.");
+                return listTrips(page, size, sortBy, sortDir, model);
+            }
+
+            // Create sort and pageable objects
+            Sort.Direction direction = sortDir.equalsIgnoreCase("desc") ? 
+                Sort.Direction.DESC : Sort.Direction.ASC;
+            Sort sort = Sort.by(direction, sortBy);
+            Pageable pageable = PageRequest.of(page, size, sort);
+            
+            // Perform search
+            Page<Trip> tripsPage = tripService.searchTrips(searchCriteria, pageable);
+            
+            // Add attributes to model
+            model.addAttribute("tripsPage", tripsPage);
+            model.addAttribute("trips", tripsPage.getContent());
+            model.addAttribute("searchCriteria", searchCriteria);
+            model.addAttribute("currentPage", page);
+            model.addAttribute("pageSize", size);
+            model.addAttribute("sortBy", sortBy);
+            model.addAttribute("sortDir", sortDir);
+            model.addAttribute("reverseSortDir", sortDir.equals("asc") ? "desc" : "asc");
+            
+            // Page metadata
+            model.addAttribute("pageTitle", "Search Results");
+            model.addAttribute("showPageHeader", true);
+            
+            // Search results message
+            if (tripsPage.getTotalElements() == 0) {
+                model.addAttribute("infoMessage", "No trips found matching your criteria.");
+            } else {
+                model.addAttribute("infoMessage", 
+                    String.format("Found %d trip(s) matching your criteria.", tripsPage.getTotalElements()));
+            }
+            
+            logger.info("Search completed - found {} trips", tripsPage.getTotalElements());
+            
+        } catch (Exception e) {
+            logger.error("Error performing search", e);
+            model.addAttribute("errorMessage", "Error performing search. Please try again.");
+            model.addAttribute("trips", List.of());
+        }
+
+        return "trips/list";
+    }
+
+    /**
+     * Display the dashboard with statistics
+     */
+    @GetMapping("/dashboard")
+    public String showDashboard(Model model) {
+        logger.debug("Displaying dashboard");
+
+        try {
+            TripStatistics statistics = tripService.getStatistics();
+            
+            model.addAttribute("statistics", statistics);
+            model.addAttribute("pageTitle", "Travel Dashboard");
+            model.addAttribute("showPageHeader", true);
+            
+            // Add recent trips
+            List<Trip> recentTrips = tripService.getAllTrips(PageRequest.of(0, 5, 
+                Sort.by(Sort.Direction.DESC, "createdAt"))).getContent();
+            model.addAttribute("recentTrips", recentTrips);
+            
+            // Add upcoming trips
+            List<Trip> upcomingTrips = tripService.getUpcomingTrips();
+            model.addAttribute("upcomingTrips", upcomingTrips);
+            
+            // Add active trips
+            List<Trip> activeTrips = tripService.getActiveTrips();
+            model.addAttribute("activeTrips", activeTrips);
+            
+            logger.info("Dashboard loaded successfully");
+            
+        } catch (Exception e) {
+            logger.error("Error loading dashboard", e);
+            model.addAttribute("errorMessage", "Error loading dashboard data.");
+            model.addAttribute("statistics", new TripStatistics());
+        }
+
+        return "trips/dashboard";
+    }
+
+    /**
+     * Export trips to CSV
+     */
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportTrips(
+            @ModelAttribute TripSearchCriteria searchCriteria) {
+        
+        logger.debug("Exporting trips to CSV with criteria: {}", searchCriteria);
+
+        try {
+            byte[] csvData;
+            String filename;
+            
+            if (searchCriteria.hasAnyCriteria()) {
+                csvData = tripService.exportTripsToCSV(searchCriteria);
+                filename = "filtered_trips_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".csv";
+            } else {
+                csvData = tripService.exportTripsToCSV();
+                filename = "all_trips_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".csv";
+            }
+            
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.parseMediaType("text/csv"));
+            headers.setContentDispositionFormData("attachment", filename);
+            headers.setContentLength(csvData.length);
+            
+            logger.info("CSV export completed - {} bytes", csvData.length);
+            
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(csvData);
+                    
+        } catch (Exception e) {
+            logger.error("Error exporting trips to CSV", e);
+            return ResponseEntity.internalServerError().build();
+        }
+    }
+
+    /**
+     * Handle exceptions globally for this controller
+     */
+    @ExceptionHandler(TripNotFoundException.class)
+    public String handleTripNotFound(TripNotFoundException e, RedirectAttributes redirectAttributes) {
+        logger.warn("Trip not found: {}", e.getMessage());
+        redirectAttributes.addFlashAttribute("errorMessage", "Trip not found.");
+        return REDIRECT_HOME;
+    }
+
+    @ExceptionHandler(Exception.class)
+    public String handleGenericException(Exception e, RedirectAttributes redirectAttributes) {
+        logger.error("Unexpected error in TripController", e);
+        redirectAttributes.addFlashAttribute("errorMessage", "An unexpected error occurred. Please try again.");
+        return REDIRECT_HOME;
+    }
+}

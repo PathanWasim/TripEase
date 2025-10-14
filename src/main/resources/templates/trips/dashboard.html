@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout/main :: layout(~{::content})">
+
+<head>
+    <title>Dashboard - TripEase</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <!-- Dashboard Header -->
+        <div class="row mb-4">
+            <div class="col">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="text-primary mb-1">
+                            <i class="bi bi-graph-up me-2"></i>
+                            Travel Dashboard
+                        </h2>
+                        <p class="text-muted">Overview of your travel activities and statistics</p>
+                    </div>
+                    <div>
+                        <a th:href="@{/add}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle-fill me-1"></i>
+                            Add Trip
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4" th:if="${statistics.hasData()}">
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-suitcase-lg text-primary mb-2" style="font-size: 2rem;"></i>
+                        <div class="stat-value" th:text="${statistics.totalTrips}">0</div>
+                        <div class="stat-label">Total Trips</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-currency-dollar text-success mb-2" style="font-size: 2rem;"></i>
+                        <div class="stat-value" th:text="${statistics.formattedTotalCost}">$0.00</div>
+                        <div class="stat-label">Total Spent</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-calculator text-info mb-2" style="font-size: 2rem;"></i>
+                        <div class="stat-value" th:text="${statistics.formattedAverageCost}">$0.00</div>
+                        <div class="stat-label">Average Cost</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body text-center">
+                        <i class="bi bi-geo-alt text-warning mb-2" style="font-size: 2rem;"></i>
+                        <div class="stat-value"
+                            th:text="${statistics.costByDestination != null ? statistics.costByDestination.size() : 0}">
+                            0</div>
+                        <div class="stat-label">Destinations</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Analytics Row -->
+        <div class="row mb-4" th:if="${statistics.hasData()}">
+            <!-- Cost by Destination Chart -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-pie-chart-fill me-2"></i>
+                            Spending by Destination
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${statistics.costByDestination != null and !statistics.costByDestination.empty}">
+                            <canvas id="destinationChart" width="400" height="200"></canvas>
+                        </div>
+                        <div th:unless="${statistics.costByDestination != null and !statistics.costByDestination.empty}"
+                            class="text-center text-muted py-4">
+                            <i class="bi bi-pie-chart" style="font-size: 3rem; opacity: 0.3;"></i>
+                            <p class="mt-2">No destination data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Trips Chart -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-bar-chart-fill me-2"></i>
+                            Trips by Month (This Year)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${statistics.tripsByMonth != null and !statistics.tripsByMonth.empty}">
+                            <canvas id="monthlyChart" width="400" height="200"></canvas>
+                        </div>
+                        <div th:unless="${statistics.tripsByMonth != null and !statistics.tripsByMonth.empty}"
+                            class="text-center text-muted py-4">
+                            <i class="bi bi-bar-chart" style="font-size: 3rem; opacity: 0.3;"></i>
+                            <p class="mt-2">No monthly data available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trip Lists Row -->
+        <div class="row mb-4">
+            <!-- Recent Trips -->
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-clock-history me-2"></i>
+                            Recent Trips
+                        </h5>
+                        <a th:href="@{/}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div th:if="${recentTrips != null and !recentTrips.empty}">
+                            <div th:each="trip : ${recentTrips}" class="border-bottom p-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1 text-primary" th:text="${trip.destination}">Paris, France</h6>
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar-event me-1"></i>
+                                            <span th:text="${#temporals.format(trip.startDate, 'MMM dd')}">Jan 15</span>
+                                            -
+                                            <span th:text="${#temporals.format(trip.endDate, 'MMM dd, yyyy')}">Jan 20,
+                                                2024</span>
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-success"
+                                        th:text="${'$' + #numbers.formatDecimal(trip.cost, 1, 0)}">$1,500</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:unless="${recentTrips != null and !recentTrips.empty}"
+                            class="text-center text-muted py-4">
+                            <i class="bi bi-suitcase" style="font-size: 2rem; opacity: 0.3;"></i>
+                            <p class="mt-2 mb-0">No recent trips</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Trips -->
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-calendar-plus me-2"></i>
+                            Upcoming Trips
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div th:if="${upcomingTrips != null and !upcomingTrips.empty}">
+                            <div th:each="trip : ${upcomingTrips}" class="border-bottom p-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1 text-primary" th:text="${trip.destination}">Tokyo, Japan</h6>
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar-event me-1"></i>
+                                            <span th:text="${#temporals.format(trip.startDate, 'MMM dd')}">Mar 15</span>
+                                            -
+                                            <span th:text="${#temporals.format(trip.endDate, 'MMM dd, yyyy')}">Mar 25,
+                                                2024</span>
+                                        </small>
+                                        <br>
+                                        <small class="text-info">
+                                            <i class="bi bi-clock me-1"></i>
+                                            <span
+                                                th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), trip.startDate) + ' days to go'}">
+                                                45 days to go
+                                            </span>
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-primary"
+                                        th:text="${'$' + #numbers.formatDecimal(trip.cost, 1, 0)}">$2,500</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:unless="${upcomingTrips != null and !upcomingTrips.empty}"
+                            class="text-center text-muted py-4">
+                            <i class="bi bi-calendar-x" style="font-size: 2rem; opacity: 0.3;"></i>
+                            <p class="mt-2 mb-0">No upcoming trips</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Trips -->
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-play-circle me-2"></i>
+                            Active Trips
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div th:if="${activeTrips != null and !activeTrips.empty}">
+                            <div th:each="trip : ${activeTrips}" class="border-bottom p-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1 text-success" th:text="${trip.destination}">London, UK</h6>
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar-event me-1"></i>
+                                            <span th:text="${#temporals.format(trip.startDate, 'MMM dd')}">Feb 10</span>
+                                            -
+                                            <span th:text="${#temporals.format(trip.endDate, 'MMM dd, yyyy')}">Feb 17,
+                                                2024</span>
+                                        </small>
+                                        <br>
+                                        <small class="text-success">
+                                            <i class="bi bi-geo-alt-fill me-1"></i>
+                                            Currently traveling
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-success"
+                                        th:text="${'$' + #numbers.formatDecimal(trip.cost, 1, 0)}">$1,800</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:unless="${activeTrips != null and !activeTrips.empty}"
+                            class="text-center text-muted py-4">
+                            <i class="bi bi-pause-circle" style="font-size: 2rem; opacity: 0.3;"></i>
+                            <p class="mt-2 mb-0">No active trips</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State for No Data -->
+        <div th:unless="${statistics.hasData()}" class="empty-state">
+            <i class="bi bi-graph-up text-muted"></i>
+            <h3 class="mt-3">No Travel Data Yet</h3>
+            <p class="text-muted mb-4">
+                Start adding trips to see your travel statistics and insights here.
+            </p>
+            <a th:href="@{/add}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle-fill me-2"></i>
+                Add Your First Trip
+            </a>
+        </div>
+
+        <!-- Chart.js Scripts -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script th:if="${statistics.hasData()}">
+            // Destination Pie Chart
+            const destinationCtx = document.getElementById('destinationChart');
+            if (destinationCtx && /*[[${statistics.costByDestination}]]*/ null) {
+                const destinationData = /*[[${statistics.costByDestination}]]*/ {};
+                const destinationChart = new Chart(destinationCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(destinationData),
+                        datasets: [{
+                            data: Object.values(destinationData),
+                            backgroundColor: [
+                                '#0d6efd', '#6f42c1', '#d63384', '#dc3545', '#fd7e14',
+                                '#ffc107', '#198754', '#20c997', '#0dcaf0', '#6c757d'
+                            ],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return context.label + ': $' + context.parsed.toLocaleString();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Monthly Bar Chart
+            const monthlyCtx = document.getElementById('monthlyChart');
+            if (monthlyCtx && /*[[${statistics.tripsByMonth}]]*/ null) {
+                const monthlyData = /*[[${statistics.tripsByMonth}]]*/ {};
+                const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+                const monthlyChart = new Chart(monthlyCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: monthNames,
+                        datasets: [{
+                            label: 'Number of Trips',
+                            data: monthNames.map((_, index) => monthlyData[index + 1] || 0),
+                            backgroundColor: 'rgba(13, 110, 253, 0.8)',
+                            borderColor: 'rgba(13, 110, 253, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return 'Trips: ' + context.parsed.y;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        </script>
+    </div>
+</body>
+
+</html>

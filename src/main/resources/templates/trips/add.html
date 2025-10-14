@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout/main :: layout(~{::content})">
+
+<head>
+    <title>Add New Trip - TripEase</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Add Trip</li>
+                    </ol>
+                </nav>
+                <h2 class="text-primary mb-1">
+                    <i class="bi bi-plus-circle-fill me-2"></i>
+                    Add New Trip
+                </h2>
+                <p class="text-muted">Plan your next adventure by adding trip details</p>
+            </div>
+        </div>
+
+        <!-- Add Trip Form -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-suitcase-lg me-2"></i>
+                            Trip Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/save}" th:object="${trip}" method="post" class="needs-validation"
+                            novalidate>
+                            <!-- Trip Form Fields -->
+                            <div th:replace="fragments/forms :: trip-form-fields(${trip}, false)"></div>
+
+                            <!-- Form Actions -->
+                            <div class="d-flex justify-content-between mt-4">
+                                <a th:href="@{/}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-1"></i>
+                                    Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                    Save Trip
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Tips Card -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="card-title mb-0">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            Tips for Adding Trips
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Be specific with destinations (e.g., "Paris, France" instead of just "Paris")
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Include all trip-related costs for accurate budgeting
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Double-check your dates to avoid scheduling conflicts
+                            </li>
+                            <li class="mb-0">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                You can always edit trip details later if plans change
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
