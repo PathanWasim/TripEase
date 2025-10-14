@@ -1,72 +1,35 @@
 # TripEase - Travel Management System
 
-A comprehensive Spring Boot web application for managing personal travel records with advanced features including CRUD operations, search functionality, dashboard analytics, security, and monitoring.
+A modern Spring Boot web application for managing personal travel records with comprehensive CRUD operations, advanced search capabilities, and real-time analytics.
 
-## 🚀 Features
+## Features
 
-### Core Functionality
-- ✅ **Trip Management**: Complete CRUD operations for travel records
-- ✅ **Advanced Search**: Filter trips by destination, dates, cost, and duration
-- ✅ **Dashboard Analytics**: Statistics, charts, and travel insights
-- ✅ **CSV Export**: Export filtered trip data with custom formatting
-- ✅ **Responsive Design**: Mobile-first UI with Bootstrap 5
+- **Trip Management**: Create, read, update, and delete travel records
+- **Advanced Search**: Filter trips by destination, dates, cost, and duration
+- **Analytics Dashboard**: Visual statistics and travel insights
+- **Data Export**: CSV export with filtering options
+- **Security**: CSRF protection and input sanitization
+- **Monitoring**: Health checks and application metrics
+- **Responsive Design**: Mobile-first Bootstrap 5 interface
 
-### Security & Quality
-- ✅ **Spring Security**: CSRF protection and security headers
-- ✅ **Input Sanitization**: XSS and injection attack prevention
-- ✅ **Validation**: Comprehensive form and data validation
-- ✅ **Error Handling**: Global exception handling with user-friendly messages
+## Technology Stack
 
-### Monitoring & Operations
-- ✅ **Application Monitoring**: Spring Boot Actuator with custom metrics
-- ✅ **Structured Logging**: JSON logging with correlation IDs
-- ✅ **Health Checks**: Database and system health monitoring
-- ✅ **Performance Metrics**: Request timing and business metrics
+- **Backend**: Java 17, Spring Boot 3.2.0, Spring Security, Spring Data JPA
+- **Frontend**: Thymeleaf, Bootstrap 5, Chart.js
+- **Database**: H2 (development), PostgreSQL/MySQL (production)
+- **Monitoring**: Spring Boot Actuator, Micrometer, Prometheus
+- **Build**: Maven
 
-### Database Support
-- ✅ **H2 Database**: In-memory database for development
-- ✅ **PostgreSQL**: Production database with Flyway migrations
-- ✅ **MySQL**: Alternative production database option
-
-## 🛠 Technology Stack
-
-### Backend
-- **Java 17+**
-- **Spring Boot 3.2.0**
-- **Spring Web MVC**
-- **Spring Data JPA**
-- **Spring Security**
-- **Spring Boot Actuator**
-- **Flyway** (database migrations)
-
-### Frontend
-- **Thymeleaf** (server-side templating)
-- **Bootstrap 5** (responsive UI framework)
-- **Chart.js** (data visualization)
-- **Vanilla JavaScript** (client-side interactions)
-
-### Monitoring & Observability
-- **Micrometer** (metrics collection)
-- **Prometheus** (metrics storage)
-- **Grafana** (metrics visualization)
-- **Logback** (structured logging)
-
-### Build & Deployment
-- **Maven** (build tool)
-- **Docker** (containerization)
-- **Docker Compose** (local development)
-- **Kubernetes** (orchestration)
-
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 - Java 17 or higher
-- Maven 3.6 or higher
-- Docker (optional, for containerized deployment)
+- Maven 3.6+
+- (Optional) Docker for containerized deployment
 
-### Local Development
+### Running the Application
 
-1. **Clone the repository**
+1. **Clone and navigate to the project**
    ```bash
    git clone <repository-url>
    cd travel-management-system
@@ -78,274 +41,142 @@ A comprehensive Spring Boot web application for managing personal travel records
    ```
 
 3. **Access the application**
-   - Application: http://localhost:8080
-   - H2 Console: http://localhost:8080/h2-console
-   - Monitoring: http://localhost:8080/monitoring/dashboard
-   - Health Check: http://localhost:8080/actuator/health
+   - **Main App**: http://localhost:8080
+   - **H2 Console**: http://localhost:8080/h2-console
+   - **Monitoring**: http://localhost:8080/monitoring/dashboard
+   - **Health Check**: http://localhost:8080/actuator/health
 
-### Docker Development Environment
+### H2 Database Console
+- **URL**: `jdbc:h2:mem:travelDB`
+- **Username**: `sa`
+- **Password**: (leave empty)
 
-1. **Start all services**
-   ```bash
-   docker-compose up -d
-   ```
+## Docker Deployment
 
-2. **Access services**
-   - Application: http://localhost:8080
-   - Monitoring Dashboard: http://localhost:8080/monitoring/dashboard
-   - Prometheus: http://localhost:9090
-   - Grafana: http://localhost:3000 (admin/admin)
-   - pgAdmin: http://localhost:5050 (admin@tripease.com/admin)
-   - phpMyAdmin: http://localhost:8081
+### Using Docker Compose (Recommended)
+```bash
+# Start all services (app + databases + monitoring)
+docker-compose up -d
 
-3. **View logs**
-   ```bash
-   docker-compose logs -f app
-   ```
+# View logs
+docker-compose logs -f app
 
-4. **Stop services**
-   ```bash
-   docker-compose down
-   ```
-
-## 📁 Project Structure
-
-```
-travel-management-system/
-├── src/main/java/com/example/travel/
-│   ├── TravelManagementApplication.java
-│   ├── aspect/              # AOP logging aspects
-│   ├── config/              # Configuration classes
-│   ├── controller/          # Web controllers
-│   ├── dto/                 # Data transfer objects
-│   ├── exception/           # Exception handling
-│   ├── model/               # JPA entities
-│   ├── repository/          # Data access layer
-│   ├── service/             # Business logic
-│   └── validation/          # Custom validators
-├── src/main/resources/
-│   ├── application*.properties  # Configuration files
-│   ├── db/migration/           # Flyway migrations
-│   ├── templates/              # Thymeleaf templates
-│   ├── static/                 # CSS, JS, images
-│   └── logback-spring.xml      # Logging configuration
-├── src/test/                   # Test classes
-├── docker/                     # Docker configurations
-├── k8s/                        # Kubernetes manifests
-├── scripts/                    # Build and deployment scripts
-├── docker-compose.yml          # Local development environment
-├── Dockerfile                  # Container image definition
-└── README.md
+# Stop services
+docker-compose down
 ```
 
-## 🔧 Configuration
+### Services Available:
+- **Application**: http://localhost:8080
+- **PostgreSQL**: localhost:5432
+- **MySQL**: localhost:3306
+- **Prometheus**: http://localhost:9090
+- **Grafana**: http://localhost:3000 (admin/admin)
+- **pgAdmin**: http://localhost:5050
+- **phpMyAdmin**: http://localhost:8081
 
-### Application Profiles
+### Single Container
+```bash
+# Build image
+docker build -t travel-management .
 
-- **default**: H2 in-memory database for development
-- **docker**: PostgreSQL with Docker Compose
-- **prod**: Production configuration with external database
+# Run container
+docker run -p 8080:8080 travel-management
+```
+
+## Production Configuration
 
 ### Environment Variables
-
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `SPRING_PROFILES_ACTIVE` | Active Spring profile | `default` |
+| `SPRING_PROFILES_ACTIVE` | Active profile | `default` |
 | `DATABASE_URL` | Database connection URL | H2 in-memory |
 | `DATABASE_USERNAME` | Database username | `sa` |
 | `DATABASE_PASSWORD` | Database password | (empty) |
-| `JAVA_OPTS` | JVM options | `-Xmx512m -Xms256m` |
 
-### Database Configuration
-
-#### H2 (Development)
-```properties
-spring.datasource.url=jdbc:h2:mem:travelDB
-spring.datasource.username=sa
-spring.datasource.password=
-```
-
-#### PostgreSQL (Production)
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/travel_management
-spring.datasource.username=travel_user
-spring.datasource.password=travel_password
-```
-
-## 🚢 Deployment
-
-### Docker Build
-
+### PostgreSQL Setup
 ```bash
-# Build application
-./scripts/build.sh
+# Set environment variables
+export SPRING_PROFILES_ACTIVE=prod
+export DATABASE_URL=jdbc:postgresql://localhost:5432/travel_management
+export DATABASE_USERNAME=travel_user
+export DATABASE_PASSWORD=your_password
 
-# Or manually
-mvn clean package -DskipTests
-docker build -t travel-management:latest .
+# Run application
+mvn spring-boot:run
 ```
 
-### Local Deployment
+## API Endpoints
 
-```bash
-# Using deployment script
-./scripts/deploy.sh local
+### Web Interface
+- `GET /` - Trip listing and dashboard
+- `GET /add` - Add new trip form
+- `GET /edit/{id}` - Edit trip form
+- `POST /save` - Save trip
+- `POST /delete/{id}` - Delete trip
+- `GET /search` - Search trips
+- `GET /export` - Export to CSV
 
-# Or using Docker Compose directly
-docker-compose up -d
-```
+### Monitoring
+- `GET /actuator/health` - Application health
+- `GET /actuator/metrics` - Application metrics
+- `GET /monitoring/dashboard` - Web monitoring interface
 
-### Kubernetes Deployment
-
-```bash
-# Deploy to Kubernetes
-./scripts/deploy.sh kubernetes
-
-# Or manually
-kubectl apply -f k8s/
-```
-
-### Production Deployment
-
-1. **Build and tag image**
-   ```bash
-   docker build -t your-registry/travel-management:v1.0.0 .
-   docker push your-registry/travel-management:v1.0.0
-   ```
-
-2. **Update production configuration**
-   - Set environment variables
-   - Configure external database
-   - Set up SSL certificates
-   - Configure monitoring
-
-3. **Deploy with orchestration tool**
-   - Kubernetes: Update image in deployment manifest
-   - Docker Swarm: Update service with new image
-   - Cloud platforms: Follow platform-specific deployment process
-
-## 📊 Monitoring
-
-### Application Metrics
-
-The application exposes comprehensive metrics via Spring Boot Actuator:
-
-- **Business Metrics**: Trips created/updated/deleted, searches performed
-- **Performance Metrics**: Database operation times, search performance
-- **Security Metrics**: Validation errors, security violations
-- **System Metrics**: JVM, HTTP requests, database connections
-
-### Endpoints
-
-- `/actuator/health` - Application health status
-- `/actuator/metrics` - Application metrics
-- `/actuator/prometheus` - Prometheus-formatted metrics
-- `/monitoring/dashboard` - Web-based monitoring dashboard
-
-### Logging
-
-Structured JSON logging with:
-- Correlation IDs for request tracing
-- Performance timing
-- Security event logging
-- Error tracking with stack traces
-
-## 🔒 Security
-
-### Implemented Security Features
-
-- **CSRF Protection**: Enabled for all state-changing operations
-- **Security Headers**: CSP, XSS protection, clickjacking prevention
-- **Input Sanitization**: XSS and injection attack prevention
-- **Session Security**: Secure session management
-- **Rate Limiting**: Basic rate limiting for input validation
-
-### Security Configuration
-
-The application includes comprehensive security configuration:
-- Spring Security with custom configuration
-- Input sanitization service
-- Security headers filter
-- Request logging with security monitoring
-
-## 🧪 Testing
+## Development
 
 ### Running Tests
-
 ```bash
-# Run all tests
 mvn test
-
-# Run specific test class
-mvn test -Dtest=TripServiceTest
-
-# Run with coverage
-mvn test jacoco:report
 ```
 
-### Test Categories
+### Building for Production
+```bash
+mvn clean package
+java -jar target/travel-management-0.0.1-SNAPSHOT.jar
+```
 
-- **Unit Tests**: Service layer and utility classes
-- **Integration Tests**: Repository and web layer tests
-- **Security Tests**: Security configuration validation
+### Database Profiles
+- **default**: H2 in-memory (development)
+- **docker**: PostgreSQL with Docker Compose
+- **prod**: External PostgreSQL/MySQL
 
-## 📈 Performance
+## Project Structure
 
-### Optimization Features
+```
+src/
+├── main/java/com/example/travel/
+│   ├── controller/          # Web controllers
+│   ├── service/            # Business logic
+│   ├── repository/         # Data access
+│   ├── model/              # JPA entities
+│   ├── config/             # Configuration
+│   └── validation/         # Custom validators
+├── main/resources/
+│   ├── templates/          # Thymeleaf templates
+│   ├── static/             # CSS, JS, images
+│   └── db/migration/       # Database migrations
+└── test/                   # Test classes
+```
 
-- **Connection Pooling**: Optimized database connections
-- **Caching**: Thymeleaf template caching in production
-- **Compression**: HTTP response compression
-- **Async Processing**: Async logging and metrics collection
+## Monitoring & Health
 
-### Performance Monitoring
+The application includes comprehensive monitoring:
 
-- Method-level timing with AOP
-- Database query performance tracking
-- HTTP request/response timing
-- Custom business metrics
+- **Health Checks**: Database connectivity, disk space
+- **Metrics**: Business metrics, performance counters
+- **Logging**: Structured JSON logs with correlation IDs
+- **Security**: Request monitoring and violation tracking
 
-## 🤝 Contributing
+## Contributing
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+2. Create a feature branch
+3. Commit your changes
+4. Push to the branch
+5. Create a Pull Request
 
-## 📄 License
+## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🆘 Support
-
-### Common Issues
-
-1. **Port already in use**: Change the port in `application.properties`
-2. **Database connection issues**: Check database configuration and credentials
-3. **Memory issues**: Adjust JVM heap size with `JAVA_OPTS`
-
-### Getting Help
-
-- Check the application logs in `/app/logs/`
-- Use the monitoring dashboard at `/monitoring/dashboard`
-- Check health status at `/actuator/health`
-
-### Useful Commands
-
-```bash
-# Check application status
-curl http://localhost:8080/actuator/health
-
-# View application metrics
-curl http://localhost:8080/actuator/metrics
-
-# Check logs
-docker-compose logs -f app
-
-# Restart application
-docker-compose restart app
-```
+This project is licensed under the MIT License.
 
 ---
 
